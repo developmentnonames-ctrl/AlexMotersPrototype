@@ -1,0 +1,105 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Icon, { type IconName } from '@/components/ui/Icon.astro';
+import { site } from '@/config/site';
+import stage from '@/assets/gallery/stage-classic.webp';
+import haul from '@/assets/gallery/parts-haul.webp';
+
+const pillars: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: 'wrench',
+    title: 'Three bikes, every part',
+    text: 'We focus only on the Honda CD125, CD185 and CD200, so we know what fits.',
+  },
+  {
+    icon: 'sparkle',
+    title: '304 Stainless range',
+    text: 'Mudguards, carriers, guards and every nut and bolt in polished 304 stainless.',
+  },
+  {
+    icon: 'badge',
+    title: 'Authorised DID reseller',
+    text: 'Japanese DID chains and Japanese/Taiwanese replacement parts.',
+  },
+];
+---
+
+<BaseLayout title="About" description={`About ${site.name}: ${site.tagline}.`}>
+  <PageHeader
+    title="Keeping classics"
+    accent="on the road"
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+    backdrop="Alex Motors"
+  />
+
+  <section class="container-x grid items-center gap-12 py-10 lg:grid-cols-2">
+    <div data-reveal>
+      <p class="eyebrow mb-4">Who we are</p>
+      <p class="text-[clamp(1.5rem,2.6vw,2.1rem)] leading-snug">
+        {site.name} is a <span class="font-semibold text-ember-400">{site.location.locality}</span>-based supplier of
+        aftermarket spare parts for Honda's classic CD125, CD185 and CD200.
+      </p>
+      <p class="mt-6 leading-relaxed text-muted">
+        These bikes are still everyday workhorses and treasured restorations across Sri Lanka. We help riders keep
+        them running and looking right, from a starter clutch roller to a full set of stainless nuts and bolts.
+        Over {site.followers} riders follow us on Facebook for new stock and price drops.
+      </p>
+    </div>
+    <div class="relative" data-reveal style="--reveal-delay:120ms">
+      <Image
+        src={stage}
+        alt="A restored classic Honda CD on stage under concert lights"
+        widths={[600, 900]}
+        sizes="(min-width: 1024px) 50vw, 100vw"
+        class="aspect-[4/3] w-full object-cover"
+      />
+      <Image
+        src={haul}
+        alt="Alex Motors parts laid out ready for dispatch"
+        widths={[300, 500]}
+        sizes="240px"
+        class="absolute -bottom-10 -left-6 hidden aspect-square w-56 rotate-[-4deg] border-4 border-ink-950 object-cover shadow-2xl md:block"
+      />
+    </div>
+  </section>
+
+  <section class="container-x grid gap-4 py-20 md:grid-cols-3">
+    {
+      pillars.map((p, i) => (
+        <div class="card p-7" data-reveal style={`--reveal-delay:${i * 90}ms`}>
+          <span class="grid size-12 place-items-center bg-ember-500/10 text-ember-400 ring-1 ring-ember-500/25">
+            <Icon name={p.icon} size={22} />
+          </span>
+          <h2 class="mt-5 text-xl font-bold">{p.title}</h2>
+          <p class="mt-2 text-sm leading-relaxed text-muted">{p.text}</p>
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="container-x grid gap-4 pb-20 md:grid-cols-2">
+    <div id="delivery" class="card scroll-mt-32 p-8" data-reveal>
+      <p class="eyebrow mb-3">Delivery &amp; payment</p>
+      <h2 class="display text-4xl">Cash on <span class="text-ember-400">delivery</span></h2>
+      <ul class="mt-6 space-y-4 text-sm text-cream-200">
+        <li class="flex gap-3"><Icon name="truck" class="shrink-0 text-ember-400" /> Island-wide delivery. Pay the courier in cash when your parts arrive.</li>
+        <li class="flex gap-3"><Icon name="pin" class="shrink-0 text-ember-400" /> Prefer to collect? Local pickup is available in {site.location.locality}.</li>
+        <li class="flex gap-3"><Icon name="card" class="shrink-0 text-ember-400" /> Visa and Mastercard accepted.</li>
+        <li class="flex gap-3"><Icon name="whatsapp" class="shrink-0 text-ember-400" /> Orders and delivery charges are confirmed on WhatsApp / phone: {site.phone.display}.</li>
+      </ul>
+    </div>
+    <div id="warranty" class="card scroll-mt-32 p-8" data-reveal style="--reveal-delay:100ms">
+      <p class="eyebrow mb-3">Stainless warranty</p>
+      <h2 class="display text-4xl">304 <span class="text-ember-400">for life</span></h2>
+      <p class="mt-6 text-sm leading-relaxed text-cream-200">
+        Our 304 stainless steel parts (header pipes, mudguards, carriers, guards and hardware) carry a
+        <strong>lifetime warranty</strong>. Unlike chrome-plated mild steel, 304 stainless does not rust or peel, so it
+        keeps its mirror finish through the monsoon.
+      </p>
+      <a href="/shop/stainless-304" class="btn btn-ember mt-6">Shop stainless <Icon name="arrowRight" size={16} /></a>
+    </div>
+  </section>
+
+</BaseLayout>

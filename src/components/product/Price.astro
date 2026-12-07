@@ -1,0 +1,28 @@
+---
+import { formatPrice, productPrice, type Product } from '@/lib/commerce';
+
+interface Props {
+  product: Product;
+  size?: 'md' | 'lg';
+  class?: string;
+}
+const { product, size = 'md', class: className } = Astro.props;
+const price = productPrice(product);
+---
+
+{
+  price ? (
+    <p class:list={['flex items-baseline gap-2', className]}>
+      <span class:list={['font-bold tracking-tight text-cream', size === 'lg' ? 'text-4xl' : 'text-[1.15rem]']}>
+        {formatPrice(price.amount, price.currency)}
+      </span>
+      {price.onSale && (
+        <s class:list={['text-faint', size === 'lg' ? 'text-lg' : 'text-xs']}>
+          {formatPrice(price.original, price.currency)}
+        </s>
+      )}
+    </p>
+  ) : (
+    <p class:list={['text-sm text-muted', className]}>Call for price</p>
+  )
+}

@@ -1,0 +1,214 @@
+---
+/**
+ * Checkout: delivery details + cash on delivery / pay at pickup.
+ * Orders are placed through src/lib/order/place-order.ts (swap that for Medusa's checkout).
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { districts } from '@/config/districts';
+import { site } from '@/config/site';
+---
+
+<BaseLayout title="Checkout">
+  <PageHeader
+    title="Check"
+    accent="out"
+    description="Enter your delivery details and place your order. Pay in cash when your parts arrive."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Cart', href: '/cart' }, { label: 'Checkout' }]}
+  />
+
+  <div class="container-x">
+    <div data-cart-empty hidden class="card flex flex-col items-center gap-5 px-6 py-20 text-center">
+      <p class="display text-4xl">Nothing to check out</p>
+      <a href="/shop" class="btn btn-ember">Browse parts</a>
+    </div>
+
+    <div data-cart-has-items hidden class="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
+      <form id="checkout-form" class="card flex flex-col gap-8 p-6 md:p-8" novalidate>
+        <fieldset class="grid gap-5 sm:grid-cols-2">
+          <legend class="display mb-5 text-3xl">1. Your details</legend>
+          <div>
+            <label for="name" class="label">Full name</label>
+            <input id="name" name="name" required autocomplete="name" class="field" />
+          </div>
+          <div>
+            <label for="phone" class="label">Mobile number</label>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              required
+              autocomplete="tel"
+              placeholder="07X XXX XXXX"
+              pattern="^(\+94|0)?7\d[\s-]?\d{3}[\s-]?\d{4}$"
+              class="field"
+            />
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend class="display mb-5 text-3xl">2. Delivery</legend>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="delivery-option">
+              <input type="radio" name="delivery" value="cod" checked class="sr-only" />
+              <Icon name="truck" size={22} class="text-ember-400" />
+              <span>
+                <span class="block font-semibold">Cash on delivery</span>
+                <span class="text-xs text-muted">Island-wide courier</span>
+              </span>
+            </label>
+            <label class="delivery-option">
+              <input type="radio" name="delivery" value="pickup" class="sr-only" />
+              <Icon name="pin" size={22} class="text-ember-400" />
+              <span>
+                <span class="block font-semibold">Pickup</span>
+                <span class="text-xs text-muted">{site.location.locality}</span>
+              </span>
+            </label>
+          </div>
+
+          <div data-address class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="district" class="label">District</label>
+              <select id="district" name="district" required class="field cursor-pointer">
+                <option value="">Select district</option>
+                {districts.map((d) => <option>{d}</option>)}
+              </select>
+            </div>
+            <div>
+              <label for="city" class="label">City / town</label>
+              <input id="city" name="city" required autocomplete="address-level2" class="field" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="address" class="label">Delivery address</label>
+              <textarea id="address" name="address" required rows="2" autocomplete="street-address" class="field resize-none"></textarea>
+            </div>
+          </div>
+          <div class="mt-5">
+            <label for="note" class="label">Note (optional)</label>
+            <input id="note" name="note" placeholder="e.g. bike model / year, colour preference" class="field" />
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend class="display mb-5 text-3xl">3. Payment</legend>
+          <div class="flex items-center gap-4 border border-ember-500 bg-ember-500/[0.08] p-4">
+            <Icon name="card" size={22} class="text-ember-400" />
+            <span>
+              <span data-payment-title class="block font-semibold">Cash on delivery</span>
+              <span data-payment-text class="text-xs text-muted">Pay the courier in cash when your parts arrive.</span>
+            </span>
+          </div>
+        </fieldset>
+
+        <p data-form-error hidden class="bg-signal/15 px-4 py-3 text-sm text-[#ff8a8a]" role="alert">
+          Please fill in the highlighted fields.
+        </p>
+
+        <button type="submit" data-place-order class="btn btn-ember w-full !py-4 text-base">
+          <Icon name="bag" size={19} /> Place order
+        </button>
+        <p class="-mt-4 text-center text-xs text-faint">
+          Alex Motors will contact you on your mobile number to confirm delivery.
+        </p>
+      </form>
+
+      <aside class="card h-fit p-6 lg:sticky lg:top-28" aria-label="Order summary">
+        <h2 class="display text-3xl">Your order</h2>
+        <div class="pinstripe pinstripe-fade my-4"></div>
+        <ul data-cart-lines class="flex flex-col divide-y divide-cream/[0.07]"></ul>
+        <div class="mt-4 flex items-baseline justify-between border-t border-cream/[0.07] pt-4">
+          <span class="text-muted">Subtotal</span>
+          <span data-cart-subtotal class="text-2xl font-bold">Rs. 0</span>
+        </div>
+        <p class="mt-1 text-xs text-faint">+ delivery charge, confirmed with your order</p>
+      </aside>
+    </div>
+
+  </div>
+</BaseLayout>
+
+<style>
+  @reference '../styles/global.css';
+  .delivery-option {
+    @apply flex cursor-pointer items-center gap-4 border border-cream/10 bg-ink-900 p-4 transition hover:border-cream/25;
+  }
+  .delivery-option:has(input:checked) {
+    @apply border-ember-500 bg-ember-500/[0.08];
+  }
+  .delivery-option:has(input:focus-visible) {
+    @apply ring-2 ring-ember-400;
+  }
+  :global(.field:user-invalid) {
+    @apply border-signal/70;
+  }
+</style>
+
+<script>
+  import { clearCart, getLines } from '@/lib/cart/store';
+  import { placeOrder, type OrderDetails } from '@/lib/order/place-order';
+
+  const form = document.querySelector<HTMLFormElement>('#checkout-form');
+  const addressBlock = document.querySelector<HTMLElement>('[data-address]');
+  const error = document.querySelector<HTMLElement>('[data-form-error]');
+  const submit = document.querySelector<HTMLButtonElement>('[data-place-order]');
+  const paymentTitle = document.querySelector<HTMLElement>('[data-payment-title]');
+  const paymentText = document.querySelector<HTMLElement>('[data-payment-text]');
+
+  function syncDelivery() {
+    if (!form || !addressBlock) return;
+    const pickup = new FormData(form).get('delivery') === 'pickup';
+    addressBlock.hidden = pickup;
+    for (const el of addressBlock.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+      'input, select, textarea',
+    )) {
+      el.required = !pickup;
+    }
+    if (paymentTitle) paymentTitle.textContent = pickup ? 'Pay at pickup' : 'Cash on delivery';
+    if (paymentText) {
+      paymentText.textContent = pickup
+        ? 'Pay in cash or by card when you collect your parts.'
+        : 'Pay the courier in cash when your parts arrive.';
+    }
+  }
+
+  form?.addEventListener('change', syncDelivery);
+  syncDelivery();
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) {
+      if (error) {
+        error.textContent = 'Please fill in the highlighted fields.';
+        error.hidden = false;
+      }
+      form.querySelector<HTMLElement>(':invalid')?.focus();
+      return;
+    }
+    if (error) error.hidden = true;
+    const data = new FormData(form);
+    const value = (k: string) => String(data.get(k) ?? '').trim();
+    const details: OrderDetails = {
+      name: value('name'),
+      phone: value('phone'),
+      district: value('district'),
+      city: value('city'),
+      address: value('address'),
+      delivery: value('delivery') === 'pickup' ? 'pickup' : 'cod',
+      note: value('note') || undefined,
+    };
+    if (submit) submit.disabled = true;
+    try {
+      const order = await placeOrder(getLines(), details);
+      clearCart();
+      window.location.href = `/order-confirmed?order=${encodeURIComponent(order.id)}`;
+    } catch (err) {
+      if (submit) submit.disabled = false;
+      if (error) {
+        error.textContent = err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+        error.hidden = false;
+      }
+    }
+  });
+</script>

@@ -1,0 +1,80 @@
+---
+/** "From the garage" photo wall of classic CDs (from the client's Facebook posts). */
+import { Image } from 'astro:assets';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { site } from '@/config/site';
+
+const photos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/gallery/ride-*.webp', {
+  eager: true,
+});
+
+/**
+ * Tiles follow each photo's real shape so nothing is badly cropped:
+ *   portrait photos → tall tiles (2 rows), landscape photos → 1-row tiles.
+ * On desktop they're placed in a staggered 4 × 4 grid; on smaller screens they flow in 2 columns.
+ * `pos` sets the focal point of the crop.
+ */
+const layout = [
+  { name: 'ride-red-cd200', tall: true, place: 'lg:col-start-1 lg:row-start-1', pos: '50% 55%' },
+  { name: 'ride-mountain', tall: false, place: 'lg:col-start-2 lg:row-start-1', pos: '35% 60%' },
+  { name: 'ride-blue-cd185-street', tall: true, place: 'lg:col-start-3 lg:row-start-1', pos: '50% 60%' },
+  { name: 'ride-blue-cd200-field', tall: false, place: 'lg:col-start-4 lg:row-start-1', pos: '50% 55%' },
+  { name: 'ride-night', tall: true, place: 'lg:col-start-2 lg:row-start-2', pos: '50% 50%' },
+  { name: 'ride-blue-tour', tall: true, place: 'lg:col-start-4 lg:row-start-2', pos: '50% 50%' },
+  { name: 'ride-red-beach', tall: true, place: 'lg:col-start-1 lg:row-start-3', pos: '50% 55%' },
+  { name: 'ride-red-cd200-roadside', tall: true, place: 'lg:col-start-3 lg:row-start-3', pos: '50% 60%' },
+  { name: 'ride-sky-cd200', tall: false, place: 'lg:col-start-2 lg:row-start-4', pos: '50% 60%' },
+  { name: 'ride-red-garden', tall: false, place: 'lg:col-start-4 lg:row-start-4', pos: '50% 55%' },
+];
+const tiles = layout
+  .map((t) => ({ ...t, img: photos[`/src/assets/gallery/${t.name}.webp`]?.default }))
+  .filter((t): t is typeof t & { img: ImageMetadata } => Boolean(t.img));
+---
+
+<section class="py-20 md:py-28" aria-labelledby="garage-title">
+  <div class="container-x">
+    <div class="mb-12 flex flex-wrap items-end justify-between gap-6">
+      <SectionHeading
+        eyebrow="From the garage"
+        title="Classics,"
+        accent="kept on the road"
+        description="Restored and daily-ridden Hondas from the Alex Motors community."
+      />
+      {
+        site.facebookUrl && (
+          <a href={site.facebookUrl} target="_blank" rel="noopener" class="btn btn-ghost">
+            <Icon name="facebook" size={16} /> Follow on Facebook
+          </a>
+        )
+      }
+    </div>
+    <h2 id="garage-title" class="sr-only">From the garage</h2>
+
+    <ul class="grid grid-flow-dense auto-rows-[150px] grid-cols-2 gap-3 sm:auto-rows-[190px] lg:auto-rows-[200px] lg:grid-cols-4">
+      {
+        tiles.map((t, i) => (
+          <li
+            class:list={['group relative overflow-hidden bg-ink-800', t.tall && 'row-span-2', t.place]}
+            data-reveal
+            style={`--reveal-delay:${(i % 4) * 60}ms`}
+          >
+            <Image
+              src={t.img}
+              alt="Classic Honda CD motorcycle"
+              widths={[360, 600, 720]}
+              sizes="(min-width: 1024px) 25vw, 50vw"
+              class="size-full object-cover transition duration-700 ease-out-expo group-hover:scale-[1.04]"
+              style={`object-position:${t.pos}`}
+            />
+            <div
+              class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/20 via-ink-950/6 to-ink-950/4 transition duration-500 group-hover:opacity-40"
+              aria-hidden="true"
+            />
+            <div class="pointer-events-none absolute inset-0 ring-1 ring-cream/10 ring-inset" />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

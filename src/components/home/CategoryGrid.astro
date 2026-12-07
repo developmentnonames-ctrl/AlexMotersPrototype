@@ -1,0 +1,85 @@
+---
+/** Category tiles (ref. layout): alternating ember / ink tiles with diagonal stripes. */
+import { getCommerce, PARTS_PARENT_HANDLE } from '@/lib/commerce';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+const commerce = getCommerce();
+const parts = await commerce.listCategories({ parentHandle: PARTS_PARENT_HANDLE });
+const tiles = await Promise.all(
+  parts.map(async (c) => {
+    const [first, ...rest] = c.name.split(' ');
+    return {
+      ...c,
+      first,
+      rest: rest.join(' '),
+      count: (await commerce.listProducts({ categoryHandle: c.handle, limit: 1 })).count,
+      tone: c.metadata?.tone ?? 'ink',
+    };
+  }),
+);
+---
+
+<section class="container-x py-20 md:py-28" aria-labelledby="categories-title">
+  <div class="mb-12 flex flex-wrap items-end justify-between gap-6">
+    <SectionHeading
+      eyebrow="Shop by part"
+      title="Every part,"
+      accent="properly sorted"
+      description="From starter clutches to the last stainless washer. Pick a section and filter by your model."
+    />
+    <a href="/shop" class="btn btn-ghost">All parts <Icon name="arrowUpRight" size={16} /></a>
+  </div>
+  <h2 id="categories-title" class="sr-only">Shop by part type</h2>
+
+  <ul class="grid grid-cols-1 gap-[3px] overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
+    {
+      tiles.map((t, i) => (
+        <li data-reveal style={`--reveal-delay:${(i % 4) * 70}ms`}>
+          <a
+            href={`/shop/${t.handle}`}
+            class:list={[
+              'group relative flex aspect-[16/10] flex-col justify-between overflow-hidden p-6 sm:aspect-[5/4] md:p-7',
+              t.tone === 'ember' ? 'bg-gradient-to-br from-signal to-ember-600' : 'bg-ink-800',
+            ]}
+          >
+            <div class="stripes absolute inset-y-0 left-0 w-3/5" aria-hidden="true" />
+            {t.metadata?.image && (
+              <img
+                src={t.metadata.image}
+                alt=""
+                width="720"
+                height="720"
+                loading="lazy"
+                class:list={[
+                  'absolute top-0 right-0 h-full w-[68%] object-cover grayscale transition duration-700 ease-out-expo group-hover:scale-105',
+                  t.tone === 'ember'
+                    ? 'mix-blend-multiply contrast-[1.15]'
+                    : 'opacity-75 contrast-[1.1] [mask-image:linear-gradient(90deg,transparent,#000_55%)] group-hover:opacity-95',
+                ]}
+              />
+            )}
+            <div class="relative">
+              <h3 class="flex flex-col gap-1.5">
+                <span class="display block text-[2.1rem] !leading-none text-white">{t.first}</span>
+                {t.rest && <span class:list={['display block text-[2.1rem] !leading-none', t.tone === 'ember' ? 'text-ink-950/85' : 'text-ember-400']}>{t.rest}</span>}
+              </h3>
+              <p class:list={['mt-2 text-xs', t.tone === 'ember' ? 'text-white/80' : 'text-muted']}>{t.count} parts</p>
+            </div>
+            <span class="relative flex items-center gap-3 text-[0.72rem] font-bold tracking-[0.18em] text-white uppercase">
+              View parts
+              <span
+                class:list={[
+                  'grid size-8 place-items-center transition duration-500 ease-out-expo group-hover:translate-x-1',
+                  t.tone === 'ember' ? 'bg-white text-signal' : 'bg-ember-500 text-white',
+                ]}
+              >
+                <Icon name="arrowRight" size={15} strokeWidth={2} />
+              </span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

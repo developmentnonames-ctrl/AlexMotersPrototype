@@ -1,0 +1,80 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { site, telHref, whatsappHref } from '@/config/site';
+---
+
+<BaseLayout title="Contact" description={`Call or WhatsApp ${site.name} on ${site.phone.display}.`}>
+  <PageHeader
+    title="Talk"
+    accent="to us"
+    description="The fastest way to find a part is to send a photo of your bike on WhatsApp."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+    backdrop="Contact"
+  />
+
+  <section class="container-x grid gap-8 py-6 lg:grid-cols-[1fr_1.2fr]">
+    <div class="flex flex-col gap-4">
+      <a href={telHref} class="group card flex items-center gap-5 p-6 hover:border-ember-500/40" data-reveal>
+        <span class="grid size-14 place-items-center bg-ember-500 text-white"><Icon name="phone" size={24} /></span>
+        <span>
+          <span class="block text-xs tracking-widest text-faint uppercase">Call</span>
+          <span class="display text-4xl group-hover:text-ember-300">{site.phone.display}</span>
+        </span>
+      </a>
+      <a href={whatsappHref()} target="_blank" rel="noopener" class="group card flex items-center gap-5 p-6 hover:border-whatsapp/40" data-reveal style="--reveal-delay:80ms">
+        <span class="grid size-14 place-items-center bg-whatsapp text-ink-950"><Icon name="whatsapp" size={26} /></span>
+        <span>
+          <span class="block text-xs tracking-widest text-faint uppercase">WhatsApp</span>
+          <span class="text-xl font-bold group-hover:text-whatsapp">Chat with us</span>
+        </span>
+      </a>
+      <div class="card flex items-center gap-5 p-6" data-reveal style="--reveal-delay:160ms">
+        <span class="grid size-14 place-items-center bg-cream/[0.07] text-cream"><Icon name="pin" size={24} /></span>
+        <span>
+          <span class="block text-xs tracking-widest text-faint uppercase">Pickup</span>
+          <span class="text-xl font-bold">{site.location.locality}, {site.location.country}</span>
+        </span>
+      </div>
+    </div>
+
+    <form id="contact-form" class="card flex flex-col gap-5 p-6 md:p-8" data-reveal style="--reveal-delay:120ms">
+      <h2 class="display text-3xl">Send a <span class="text-ember-400">message</span></h2>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label for="c-name" class="label">Name</label>
+          <input id="c-name" name="name" required class="field" autocomplete="name" />
+        </div>
+        <div>
+          <label for="c-model" class="label">Your bike</label>
+          <select id="c-model" name="model" class="field cursor-pointer">
+            <option>CD125</option>
+            <option>CD185</option>
+            <option>CD200</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label for="c-message" class="label">What do you need?</label>
+        <textarea id="c-message" name="message" required rows="5" class="field resize-none" placeholder="e.g. Rear shocks and a tail light for my CD200"></textarea>
+      </div>
+      <button type="submit" class="btn btn-whatsapp !py-4 text-base">
+        <Icon name="whatsapp" size={20} /> Send on WhatsApp
+      </button>
+    </form>
+  </section>
+</BaseLayout>
+
+<script>
+  import { site } from '@/config/site';
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const d = new FormData(form);
+    const text = `Hi Alex Motors, I'm ${d.get('name')} (${d.get('model')}).\n${d.get('message')}`;
+    window.open(`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  });
+</script>

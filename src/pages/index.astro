@@ -1,0 +1,87 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/home/Hero.astro';
+import TrustStrip from '@/components/home/TrustStrip.astro';
+import CategoryGrid from '@/components/home/CategoryGrid.astro';
+import Marquee from '@/components/home/Marquee.astro';
+import ModelShowcase from '@/components/home/ModelShowcase.astro';
+import PromoBanners from '@/components/home/PromoBanners.astro';
+import GarageGallery from '@/components/home/GarageGallery.astro';
+import HowItWorks from '@/components/home/HowItWorks.astro';
+import Faq from '@/components/home/Faq.astro';
+import CustomerFeedback from '@/components/home/CustomerFeedback.astro';
+import ProductRail from '@/components/product/ProductRail.astro';
+import { getCommerce } from '@/lib/commerce';
+import { site } from '@/config/site';
+
+const commerce = getCommerce();
+const [bestSellers, newArrivals, priceDrop] = await Promise.all([
+  commerce.listProducts({ collectionHandle: 'best-sellers', limit: 12 }),
+  commerce.listProducts({ order: 'newest', limit: 8 }),
+  commerce.listProducts({ collectionHandle: 'price-drop', limit: 12 }),
+]);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AutoPartsStore',
+  name: site.name,
+  description: site.description,
+  telephone: site.phone.tel,
+  address: { '@type': 'PostalAddress', addressLocality: site.location.locality, addressCountry: 'LK' },
+  paymentAccepted: site.payments.join(', '),
+  currenciesAccepted: 'LKR',
+};
+---
+
+<BaseLayout overlayHeader>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <!-- 1. First impression: the bikes we specialise in + why buy from us (COD, warranty) -->
+  <Hero />
+  <TrustStrip />
+
+  <!-- 2. Find the part: most visitors know what they need -->
+  <CategoryGrid />
+
+  <!-- 3. Sell: proven sellers, then flagship offers, then deals (the main hook on Facebook) -->
+  <ProductRail
+    id="best-sellers"
+    eyebrow="Rider favourites"
+    title="Best"
+    accent="sellers"
+    products={bestSellers.items}
+    viewAllHref="/shop/best-sellers"
+    modelFilter
+  />
+  <PromoBanners />
+  <ProductRail
+    id="price-drop"
+    eyebrow="Price drop"
+    title="Fresh"
+    accent="price drops"
+    description="Japanese and Taiwanese replacement parts at their lowest prices."
+    products={priceDrop.items}
+    viewAllHref="/shop/price-drop"
+  />
+
+  <!-- 4. Reassure first-time online buyers: how it works + what customers say -->
+  <HowItWorks />
+  <CustomerFeedback />
+
+  <!-- 5. Keep browsing: what's new (repeat visitors), then shop by bike as a catch-all -->
+  <ProductRail
+    id="new-arrivals"
+    eyebrow="Just in"
+    title="New"
+    accent="arrivals"
+    description="The latest parts added to the store."
+    products={newArrivals.items}
+    viewAllHref="/shop?sort=newest"
+  />
+  <ModelShowcase />
+
+  <!-- 6. Community and last questions before the footer -->
+  <Marquee words={['CD125', 'Benly', 'CD185', 'CD200', 'Roadmaster']} />
+  <GarageGallery />
+  <Faq />
+</BaseLayout>

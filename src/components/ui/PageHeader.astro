@@ -1,0 +1,69 @@
+---
+interface Crumb {
+  label: string;
+  href?: string;
+}
+interface Props {
+  title: string;
+  accent?: string;
+  description?: string;
+  crumbs?: Crumb[];
+  /** Huge faded word behind the title. */
+  backdrop?: string;
+}
+const { title, accent, description, crumbs = [], backdrop } = Astro.props;
+// size the faded backdrop word from its length so the whole word fits the viewport
+// (Anton caps are ~0.5em wide each) and never taller than the header
+const backdropSize = backdrop ? `min(15rem, ${(94 / (backdrop.length * 0.5)).toFixed(2)}vw)` : undefined;
+---
+
+<section class="relative overflow-x-clip">
+  <div
+    class="pointer-events-none absolute inset-0 -top-[132px]"
+    style="background: radial-gradient(50% 80% at 70% 0%, rgb(248 2 2 / 0.22), transparent 70%), radial-gradient(40% 60% at 20% 0%, rgb(248 2 2 / 0.14), transparent 70%)"
+    aria-hidden="true"
+  >
+  </div>
+  {
+    backdrop && (
+      <p
+        aria-hidden="true"
+        class="display pointer-events-none absolute top-1/2 right-[3vw] -translate-y-1/2 leading-none whitespace-nowrap text-cream/[0.03]"
+        style={`font-size:${backdropSize}`}
+      >
+        {backdrop}
+      </p>
+    )
+  }
+  <div class="container-x relative pt-10 pb-10 md:pt-14">
+    {
+      crumbs.length > 0 && (
+        <nav aria-label="Breadcrumb" class="mb-6">
+          <ol class="flex flex-wrap items-center gap-2 text-xs text-faint">
+            {crumbs.map((c, i) => (
+              <li class="flex items-center gap-2">
+                {i > 0 && <span aria-hidden="true">/</span>}
+                {c.href ? (
+                  <a href={c.href} class="hover:text-cream">
+                    {c.label}
+                  </a>
+                ) : (
+                  <span class="text-cream-200" aria-current="page">
+                    {c.label}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    <h1 class="text-[clamp(2.8rem,7vw,5.6rem)] leading-[0.9]">
+      <span class="display">{title}</span>
+      {accent && <span class="display ml-2 text-ember-400">{accent}</span>}
+    </h1>
+    {description && <p class="mt-4 max-w-2xl text-muted">{description}</p>}
+    <div class="pinstripe pinstripe-fade mt-8"></div>
+    <slot />
+  </div>
+</section>

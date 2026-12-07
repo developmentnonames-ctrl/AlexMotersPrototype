@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import ShopListing from '@/components/product/ShopListing.astro';
+import { getCommerce, getModelCategories, PARTS_PARENT_HANDLE } from '@/lib/commerce';
+
+const commerce = getCommerce();
+const [{ items }, models, parts] = await Promise.all([
+  commerce.listProducts(),
+  getModelCategories(),
+  commerce.listCategories({ parentHandle: PARTS_PARENT_HANDLE }),
+]);
+---
+
+<BaseLayout
+  title="Shop all parts"
+  description="Browse aftermarket spare parts for Honda CD125, CD185 and CD200. Filter by model and part type."
+>
+  <PageHeader
+    title="All"
+    accent="parts"
+    description="Filter by your bike and the part you need. Every listing shows which models it fits."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Shop' }]}
+    backdrop="Parts"
+  />
+  <div class="container-x">
+    <ShopListing products={items} models={models} parts={parts} />
+  </div>
+</BaseLayout>

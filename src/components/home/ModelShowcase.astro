@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import { showroom } from '@/config/showroom';
+import { getCommerce } from '@/lib/commerce';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+const commerce = getCommerce();
+const order = ['cd125', 'cd185', 'cd200'] as const;
+const bikes = await Promise.all(
+  order.map(async (h) => {
+    const bike = showroom.find((b) => b.handle === h)!;
+    return { ...bike, count: (await commerce.listProducts({ categoryHandle: h, limit: 1 })).count };
+  }),
+);
+---
+
+<section id="models" class="relative overflow-hidden py-20 md:py-28" aria-labelledby="models-title">
+  <div class="container-x">
+    <SectionHeading
+      eyebrow="Shop by model"
+      title="Built for"
+      accent="your CD"
+      description="Every part is tagged with the bikes it fits, so you only see what bolts on."
+      align="center"
+      class="mx-auto mb-14"
+    />
+    <h2 id="models-title" class="sr-only">Shop by model</h2>
+
+    <ul class="grid gap-5 md:grid-cols-3">
+      {
+        bikes.map((b, i) => (
+          <li data-reveal style={`--reveal-delay:${i * 100}ms`}>
+            <a
+              href={`/shop/${b.handle}`}
+              class="group card relative flex h-full flex-col overflow-hidden p-7 transition duration-500 ease-out-expo hover:border-ember-500/40"
+              style={`--accent:${b.accent}`}
+            >
+              <div
+                class="absolute inset-x-0 top-0 h-2/3 opacity-60 transition duration-700 group-hover:opacity-100"
+                style="background: radial-gradient(60% 60% at 50% 60%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 70%)"
+                aria-hidden="true"
+              />
+              <div class="relative flex items-start justify-between">
+                <div>
+                  <p class="text-xs tracking-[0.25em] text-faint uppercase">Honda</p>
+                  <h3 class="display text-6xl text-cream">{b.name}</h3>
+                </div>
+                <span class="grid size-12 place-items-center border border-cream/15 transition duration-500 group-hover:rotate-45 group-hover:border-ember-500 group-hover:bg-ember-500 group-hover:text-white">
+                  <Icon name="arrowUpRight" size={20} />
+                </span>
+              </div>
+              <div class="relative my-6 h-56">
+                <div class="absolute bottom-2 left-1/2 h-6 w-3/4 -translate-x-1/2 rounded-[50%] bg-black/70 blur-xl" aria-hidden="true" />
+                <Image
+                  src={b.image}
+                  alt={b.alt}
+                  widths={[360, 560, 800]}
+                  sizes="(min-width: 768px) 30vw, 85vw"
+                  class="relative mx-auto h-full w-auto max-w-full object-contain transition duration-700 ease-out-expo group-hover:-translate-y-2 group-hover:scale-[1.04]"
+                />
+              </div>
+              <div class="pinstripe pinstripe-fade relative" />
+              <p class="relative mt-4 flex items-center justify-between text-sm">
+                <span class="text-muted">{b.count} parts fit this bike</span>
+                <span class="font-semibold text-cream group-hover:text-ember-300">Shop {b.name}</span>
+              </p>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

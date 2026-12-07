@@ -1,0 +1,193 @@
+---
+/**
+ * Product listing with client-side filters (model, part type), search and sort.
+ * Filtering runs in the browser over the rendered cards, so it works on a static build.
+ */
+import type { Product, ProductCategory } from '@/lib/commerce';
+import ProductCard from './ProductCard.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  products: Product[];
+  models: ProductCategory[];
+  parts: ProductCategory[];
+  /** Hide a filter group when the page is already scoped to it. */
+  hideModelFilter?: boolean;
+  hidePartFilter?: boolean;
+}
+const { products, models, parts, hideModelFilter = false, hidePartFilter = false } = Astro.props;
+---
+
+<div data-shop>
+  <!-- toolbar -->
+  <div class="sticky top-[72px] z-30 -mx-5 mb-8 flex flex-col gap-3 border-y border-cream/[0.06] bg-ink-950/85 px-5 py-4 backdrop-blur-xl sm:-mx-8 sm:px-8">
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      {
+        hideModelFilter ? (
+          <span />
+        ) : (
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by model">
+            <span class="mr-1 w-10 text-xs font-semibold tracking-widest text-faint uppercase">Model</span>
+            {models.map((m) => (
+              <button type="button" class="filter-chip" data-filter="model" data-value={m.handle} aria-pressed="false">
+                {m.name}
+              </button>
+            ))}
+          </div>
+        )
+      }
+      <div class="flex items-center gap-3">
+        <label class="relative flex-1 md:w-60 md:flex-none">
+          <span class="sr-only">Search</span>
+          <Icon name="search" size={17} class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-faint" />
+          <input type="search" data-search placeholder="Search…" class="field !py-2.5 !pl-10 text-sm" />
+        </label>
+        <label class="relative shrink-0">
+          <span class="sr-only">Sort by</span>
+          <select data-sort class="field cursor-pointer appearance-none !py-2.5 !pr-9 text-sm">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="newest">Newest</option>
+            <option value="name">Name A to Z</option>
+          </select>
+          <Icon name="chevronDown" size={16} class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-faint" />
+        </label>
+      </div>
+    </div>
+    {
+      !hidePartFilter && (
+        <div class="scrollbar-none -mx-1 flex items-center gap-2 overflow-x-auto px-1" role="group" aria-label="Filter by part type">
+          <span class="mr-1 w-10 shrink-0 text-xs font-semibold tracking-widest text-faint uppercase">Part</span>
+          {parts.map((c) => (
+            <button type="button" class="filter-chip" data-filter="part" data-value={c.handle} aria-pressed="false">
+              {c.name}
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </div>
+
+  <p class="mb-6 text-sm text-muted" aria-live="polite">
+    Showing <strong data-count class="text-cream">{products.length}</strong> of {products.length} parts
+  </p>
+
+  <ul data-grid class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+    {
+      products.map((p, i) => (
+        <li data-index={i}>
+          <ProductCard product={p} priority={i < 4} />
+        </li>
+      ))
+    }
+  </ul>
+
+  <div data-empty hidden class="card flex flex-col items-center gap-4 px-6 py-16 text-center">
+    <p class="display text-4xl">No parts found</p>
+    <p class="max-w-md text-muted">
+      Try a different filter, or message us. We stock more than what's listed online.
+    </p>
+    <button type="button" data-reset class="btn btn-ember">Clear filters</button>
+  </div>
+</div>
+
+<style>
+  @reference '../../styles/global.css';
+  .filter-chip {
+    @apply shrink-0 border border-cream/12 px-3.5 py-1.5 text-[0.8rem] font-medium whitespace-nowrap text-cream-200 transition hover:border-cream/30;
+  }
+  .filter-chip[aria-pressed='true'] {
+    @apply border-ember-500 bg-ember-500 text-white;
+  }
+</style>
+
+<script>
+  const card = (li: HTMLElement) => li.querySelector<HTMLElement>('[data-product-card]')!;
+  const root = document.querySelector<HTMLElement>('[data-shop]');
+  if (root) {
+    const grid = root.querySelector<HTMLElement>('[data-grid]')!;
+    const items = [...grid.querySelectorAll<HTMLLIElement>(':scope > li')];
+    const countEl = root.querySelector('[data-count]');
+    const emptyEl = root.querySelector<HTMLElement>('[data-empty]');
+    const search = root.querySelector<HTMLInputElement>('[data-search]')!;
+    const sort = root.querySelector<HTMLSelectElement>('[data-sort]')!;
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+
+    const params = new URLSearchParams(location.search);
+    search.value = params.get('q') ?? '';
+    for (const c of chips) {
+      const selected = params.getAll(c.dataset.filter!).includes(c.dataset.value!);
+      c.setAttribute('aria-pressed', String(selected));
+    }
+    if (params.get('sort')) sort.value = params.get('sort')!;
+
+
+    const active = (group: string) =>
+      chips.filter((c) => c.dataset.filter === group && c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.value!);
+
+    function apply() {
+      const q = search.value.trim().toLowerCase();
+      const models = active('model');
+      const parts = active('part');
+
+      let shown = 0;
+      for (const li of items) {
+        const el = card(li);
+        const cats = (el.dataset.categories ?? '').split(' ');
+        const ok =
+          (!q || q.split(/\s+/).every((w) => (el.dataset.title ?? '').includes(w))) &&
+          (models.length === 0 || models.some((m) => cats.includes(m))) &&
+          (parts.length === 0 || parts.some((p) => cats.includes(p)));
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+
+      const sorted = items.toSorted((a, b) => {
+        const pa = Number(card(a).dataset.price);
+        const pb = Number(card(b).dataset.price);
+        switch (sort.value) {
+          case 'price-asc':
+            return pa - pb;
+          case 'price-desc':
+            return pb - pa;
+          case 'newest':
+            return (card(b).dataset.created ?? '').localeCompare(card(a).dataset.created ?? '');
+          case 'name':
+            return (card(a).dataset.title ?? '').localeCompare(card(b).dataset.title ?? '');
+          default:
+            return Number(a.dataset.index) - Number(b.dataset.index);
+        }
+      });
+      grid.append(...sorted);
+
+      if (countEl) countEl.textContent = String(shown);
+      if (emptyEl) emptyEl.hidden = shown > 0;
+
+      // keep the URL shareable
+      const next = new URLSearchParams();
+      if (q) next.set('q', q);
+      for (const m of models) next.append('model', m);
+      for (const p of parts) next.append('part', p);
+      if (sort.value !== 'featured') next.set('sort', sort.value);
+      const qs = next.toString();
+      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    }
+
+    for (const c of chips) {
+      c.addEventListener('click', () => {
+        c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'));
+        apply();
+      });
+    }
+    search.addEventListener('input', apply);
+    sort.addEventListener('change', apply);
+    root.querySelector('[data-reset]')?.addEventListener('click', () => {
+      search.value = '';
+      sort.value = 'featured';
+      for (const c of chips) c.setAttribute('aria-pressed', 'false');
+      apply();
+    });
+    apply();
+  }
+</script>

@@ -1,0 +1,54 @@
+---
+/** FAQ accordion (native <details>), plus FAQPage structured data for search engines. */
+import { faq } from '@/config/faq';
+import { site, telHref, whatsappHref } from '@/config/site';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<section id="faq" class="container-x scroll-mt-28 py-20 md:py-28" aria-labelledby="faq-title">
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <div class="grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+    <div>
+      <SectionHeading eyebrow="FAQ" title="Questions," accent="answered" />
+      <h2 id="faq-title" class="sr-only">Frequently asked questions</h2>
+      <div class="card mt-8 p-6" data-reveal>
+        <p class="font-semibold">Still need help?</p>
+        <p class="mt-1 text-sm text-muted">Send a photo of your bike and we'll find the right part.</p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a href={telHref} class="btn btn-ember !py-2.5"><Icon name="phone" size={16} /> {site.phone.display}</a>
+          <a href={whatsappHref()} target="_blank" rel="noopener" class="btn btn-ghost !py-2.5">
+            <Icon name="whatsapp" size={16} /> Chat on WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-cream/[0.08]" data-reveal style="--reveal-delay:100ms">
+      {
+        faq.map((f, i) => (
+          <details class="faq group border-b border-cream/[0.08]" open={i === 0}>
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-lg font-semibold transition hover:text-ember-300 [&::-webkit-details-marker]:hidden">
+              {f.q}
+              <span class="grid size-9 shrink-0 place-items-center border border-cream/15 text-ember-400 transition duration-300 group-open:border-ember-500 group-open:bg-ember-500 group-open:text-white">
+                <Icon name="plus" size={18} strokeWidth={2} class="group-open:hidden" />
+                <Icon name="minus" size={18} strokeWidth={2} class="hidden group-open:block" />
+              </span>
+            </summary>
+            <p class="max-w-2xl pb-6 leading-relaxed text-muted">{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

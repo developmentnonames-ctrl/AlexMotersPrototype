@@ -1,0 +1,47 @@
+---
+import { defaultVariant, inStock, productPrice, type Product } from '@/lib/commerce';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  product: Product;
+  variant?: 'icon' | 'full';
+  /** CSS selector of a quantity <input>. */
+  qtyInput?: string;
+  class?: string;
+}
+const { product, variant = 'icon', qtyInput, class: className } = Astro.props;
+const v = defaultVariant(product);
+const price = productPrice(product);
+const available = Boolean(v && price) && inStock(product);
+---
+
+<button
+  type="button"
+  disabled={!available}
+  data-add-to-cart
+  data-variant-id={v?.id}
+  data-handle={product.handle}
+  data-title={product.title}
+  data-subtitle={product.subtitle ?? ''}
+  data-thumbnail={product.thumbnail ?? ''}
+  data-price={price?.amount}
+  data-currency={price?.currency}
+  data-qty-input={qtyInput}
+  aria-label={variant === 'icon' ? `Add ${product.title} to cart` : undefined}
+  class:list={[
+    'group/atc relative transition duration-300 ease-out-expo disabled:cursor-not-allowed disabled:opacity-40',
+    variant === 'icon'
+      ? 'grid size-11 shrink-0 place-items-center bg-cream/[0.07] text-cream hover:bg-ember-500 hover:text-white data-[added]:bg-ember-500 data-[added]:text-white'
+      : 'btn btn-ember w-full !py-4 text-base',
+    className,
+  ]}
+>
+  <span class="flex items-center gap-2 group-data-[added]/atc:hidden">
+    <Icon name="bag" size={variant === 'icon' ? 18 : 19} />
+    {variant === 'full' && (available ? 'Add to cart' : 'Out of stock')}
+  </span>
+  <span class="hidden items-center gap-2 group-data-[added]/atc:flex">
+    <Icon name="check" size={variant === 'icon' ? 18 : 19} strokeWidth={2.2} />
+    {variant === 'full' && 'Added'}
+  </span>
+</button>

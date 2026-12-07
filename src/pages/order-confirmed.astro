@@ -1,0 +1,134 @@
+---
+/** Order confirmation. Reads the placed order (see src/lib/order/place-order.ts) by ?order=<id>. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { site, telHref } from '@/config/site';
+---
+
+<BaseLayout title="Order confirmed">
+  <PageHeader title="Order" accent="placed" crumbs={[{ label: 'Home', href: '/' }, { label: 'Order confirmed' }]} />
+
+  <div class="container-x">
+    <!-- found -->
+    <div data-order hidden class="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+      <div class="card p-6 md:p-8">
+        <div class="flex items-center gap-4">
+          <span class="grid size-14 shrink-0 place-items-center bg-ember-500 text-white">
+            <Icon name="check" size={28} strokeWidth={2.2} />
+          </span>
+          <div>
+            <p class="text-sm text-muted">Thank you, <span data-o-name class="text-cream"></span>.</p>
+            <p class="text-xl font-bold">Order <span data-o-number class="text-ember-400"></span> is confirmed.</p>
+          </div>
+        </div>
+        <div class="pinstripe pinstripe-fade my-6"></div>
+        <dl class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <dt class="label">Delivery</dt>
+            <dd data-o-delivery class="text-cream-200"></dd>
+          </div>
+          <div>
+            <dt class="label">Payment</dt>
+            <dd data-o-payment class="text-cream-200"></dd>
+          </div>
+          <div>
+            <dt class="label">Contact number</dt>
+            <dd data-o-phone class="text-cream-200"></dd>
+          </div>
+          <div>
+            <dt class="label">Order date</dt>
+            <dd data-o-date class="text-cream-200"></dd>
+          </div>
+        </dl>
+        <p class="mt-6 text-sm text-muted">
+          Alex Motors will contact you to confirm delivery and the delivery charge. Questions? Call{' '}
+          <a href={telHref} class="font-semibold text-cream hover:text-ember-300">{site.phone.display}</a>.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/shop" class="btn btn-ember">Continue shopping <Icon name="arrowRight" size={16} /></a>
+          <a href="/" class="btn btn-ghost">Back home</a>
+        </div>
+      </div>
+
+      <aside class="card h-fit p-6" aria-label="Order summary">
+        <h2 class="display text-3xl">Your order</h2>
+        <div class="pinstripe pinstripe-fade my-4"></div>
+        <ul data-o-items class="flex flex-col divide-y divide-cream/[0.07]"></ul>
+        <div class="mt-4 flex items-baseline justify-between border-t border-cream/[0.07] pt-4">
+          <span class="text-muted">Subtotal</span>
+          <span data-o-subtotal class="text-2xl font-bold"></span>
+        </div>
+        <p class="mt-1 text-xs text-faint">+ delivery charge</p>
+      </aside>
+    </div>
+
+    <!-- not found -->
+    <div data-order-missing hidden class="card flex flex-col items-center gap-5 px-6 py-20 text-center">
+      <p class="display text-4xl">Order not found</p>
+      <p class="max-w-md text-muted">
+        We couldn't find that order on this device. If you placed an order, Alex Motors will contact you. You can
+        also call {site.phone.display}.
+      </p>
+      <a href="/shop" class="btn btn-ember">Browse parts</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { getOrder } from '@/lib/order/place-order';
+  import { formatPrice } from '@/lib/commerce/helpers';
+
+  const id = new URLSearchParams(location.search).get('order');
+  const order = id ? getOrder(id) : null;
+  const found = document.querySelector<HTMLElement>('[data-order]');
+  const missing = document.querySelector<HTMLElement>('[data-order-missing]');
+
+  const set = (sel: string, text: string) => {
+    const el = document.querySelector(sel);
+    if (el) el.textContent = text;
+  };
+
+  if (!order) {
+    if (missing) missing.hidden = false;
+  } else {
+    const d = order.details;
+    set('[data-o-name]', d.name);
+    set('[data-o-number]', order.display_id);
+    set(
+      '[data-o-delivery]',
+      d.delivery === 'pickup' ? 'Pickup at Piliyandala' : `${d.address}, ${d.city}, ${d.district}`,
+    );
+    set('[data-o-payment]', order.payment);
+    set('[data-o-phone]', d.phone);
+    set('[data-o-date]', new Date(order.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }));
+    set('[data-o-subtotal]', formatPrice(order.subtotal, order.currency_code));
+
+    const list = document.querySelector('[data-o-items]');
+    for (const l of order.items) {
+      const li = document.createElement('li');
+      li.className = 'flex items-center gap-3 py-3';
+      const img = document.createElement('img');
+      img.src = l.thumbnail ?? '';
+      img.alt = '';
+      img.width = 56;
+      img.height = 56;
+      img.className = 'size-14 bg-ink-800 object-cover';
+      const text = document.createElement('div');
+      text.className = 'min-w-0 flex-1';
+      const title = document.createElement('p');
+      title.className = 'line-clamp-2 text-sm font-semibold';
+      title.textContent = l.title;
+      const qty = document.createElement('p');
+      qty.className = 'text-xs text-faint';
+      qty.textContent = `Qty ${l.quantity}`;
+      text.append(title, qty);
+      const total = document.createElement('span');
+      total.className = 'text-sm font-bold';
+      total.textContent = formatPrice(l.unit_price * l.quantity, l.currency_code);
+      li.append(img, text, total);
+      list?.append(li);
+    }
+    if (found) found.hidden = false;
+  }
+</script>

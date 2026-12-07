@@ -1,0 +1,79 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<dialog
+  id="cart-drawer"
+  class="ml-auto mr-0 my-0 h-dvh max-h-none w-[min(440px,100vw)] max-w-none border-l border-cream/10 bg-ink-900 p-0 text-cream backdrop:bg-ink-950/70 backdrop:backdrop-blur-sm"
+  aria-labelledby="cart-drawer-title"
+>
+  <div class="flex h-full flex-col">
+    <div class="flex items-center justify-between px-6 pt-6 pb-4">
+      <h2 id="cart-drawer-title" class="text-2xl">
+        <span class="display">Your</span> <span class="display text-ember-400">cart</span>
+      </h2>
+      <button
+        type="button"
+        class="grid size-10 place-items-center bg-cream/[0.06] hover:bg-cream/[0.12]"
+        data-close-dialog
+        aria-label="Close cart"
+      >
+        <Icon name="close" size={18} />
+      </button>
+    </div>
+    <div class="pinstripe pinstripe-fade mx-6"></div>
+
+    <div class="flex-1 overflow-y-auto px-6 py-4">
+      <ul data-cart-lines class="flex flex-col divide-y divide-cream/[0.07]"></ul>
+      <div data-cart-empty hidden class="flex flex-col items-center gap-4 py-16 text-center">
+        <span class="grid size-16 place-items-center bg-cream/[0.05] text-ember-400">
+          <Icon name="bag" size={28} />
+        </span>
+        <p class="text-muted">Your cart is empty.</p>
+        <a href="/shop" class="btn btn-ember">Browse parts</a>
+      </div>
+    </div>
+
+    <div data-cart-has-items hidden class="border-t border-cream/[0.07] bg-ink-850 px-6 py-5">
+      <div class="flex items-baseline justify-between">
+        <span class="text-sm text-muted">Subtotal</span>
+        <span data-cart-subtotal class="text-xl font-bold">Rs. 0</span>
+      </div>
+      <p class="mt-1 text-xs text-faint">Delivery is added at checkout. Cash on delivery island-wide.</p>
+      <div class="mt-4 grid grid-cols-2 gap-3">
+        <a href="/cart" class="btn btn-ghost">View cart</a>
+        <a href="/checkout" class="btn btn-ember">Checkout</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- One cart line; cloned and filled in by src/scripts/cart-ui.ts -->
+<template id="cart-line-template">
+  <li class="flex gap-4 py-4">
+    <a data-line-link class="shrink-0">
+      <img data-line-img alt="" width="80" height="80" class="size-20 bg-ink-800 object-cover" />
+    </a>
+    <div class="flex min-w-0 flex-1 flex-col">
+      <a data-line-link class="line-clamp-2 text-sm leading-snug font-semibold hover:text-ember-300"
+        ><span data-line-title></span></a
+      >
+      <span data-line-subtitle class="line-clamp-1 text-xs text-faint"></span>
+      <div class="mt-auto flex items-center justify-between pt-2">
+        <div class="flex items-center border border-cream/10">
+          <button type="button" data-line-dec class="grid size-8 place-items-center text-muted hover:text-cream" aria-label="Decrease quantity">
+            <Icon name="minus" size={14} />
+          </button>
+          <span data-line-qty class="w-6 text-center text-sm font-semibold"></span>
+          <button type="button" data-line-inc class="grid size-8 place-items-center text-muted hover:text-cream" aria-label="Increase quantity">
+            <Icon name="plus" size={14} />
+          </button>
+        </div>
+        <span data-line-total class="text-sm font-bold"></span>
+      </div>
+    </div>
+    <button type="button" data-line-remove class="self-start text-faint hover:text-signal" aria-label="Remove item">
+      <Icon name="trash" size={17} />
+    </button>
+  </li>
+</template>

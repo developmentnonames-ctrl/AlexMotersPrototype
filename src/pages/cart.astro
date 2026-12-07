@@ -1,0 +1,53 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<BaseLayout title="Cart">
+  <PageHeader title="Your" accent="cart" crumbs={[{ label: 'Home', href: '/' }, { label: 'Cart' }]} />
+
+  <div class="container-x">
+    <div data-cart-empty hidden class="card flex flex-col items-center gap-5 px-6 py-20 text-center">
+      <span class="grid size-20 place-items-center bg-ember-500/10 text-ember-400">
+        <Icon name="bag" size={34} />
+      </span>
+      <p class="display text-4xl">Your cart is empty</p>
+      <p class="text-muted">Find the right part for your CD125, CD185 or CD200.</p>
+      <a href="/shop" class="btn btn-ember">Browse parts <Icon name="arrowRight" size={16} /></a>
+    </div>
+
+    <div data-cart-has-items hidden class="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+      <div class="card px-6 py-2">
+        <ul data-cart-lines class="flex flex-col divide-y divide-cream/[0.07]"></ul>
+      </div>
+
+      <aside class="card h-fit p-6 lg:sticky lg:top-28" aria-label="Order summary">
+        <h2 class="display text-3xl">Summary</h2>
+        <div class="pinstripe pinstripe-fade my-5"></div>
+        <dl class="space-y-3 text-sm">
+          <div class="flex justify-between">
+            <dt class="text-muted">Subtotal</dt>
+            <dd data-cart-subtotal class="font-semibold">Rs. 0</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-muted">Delivery</dt>
+            <dd class="text-cream-200">Confirmed on order</dd>
+          </div>
+        </dl>
+        <div class="mt-5 flex items-baseline justify-between border-t border-cream/[0.07] pt-5">
+          <span class="text-muted">Total</span>
+          <span data-cart-subtotal class="text-3xl font-bold">Rs. 0</span>
+        </div>
+        <a href="/checkout" class="btn btn-ember mt-6 w-full !py-4 text-base">
+          Checkout <Icon name="arrowRight" size={18} />
+        </a>
+        <a href="/shop" class="btn btn-ghost mt-3 w-full">Continue shopping</a>
+        <ul class="mt-6 space-y-2 text-xs text-muted">
+          <li class="flex items-center gap-2"><Icon name="truck" size={16} class="text-ember-400" /> Cash on delivery island-wide</li>
+          <li class="flex items-center gap-2"><Icon name="card" size={16} class="text-ember-400" /> Visa &amp; Mastercard accepted</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

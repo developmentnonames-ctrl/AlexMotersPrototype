@@ -1,0 +1,30 @@
+---
+interface Props {
+  eyebrow?: string;
+  /** Plain part of the title (display face). */
+  title: string;
+  /** Highlighted part of the title, shown in the accent colour. */
+  accent?: string;
+  description?: string;
+  align?: 'left' | 'center';
+  class?: string;
+}
+const { eyebrow, title, accent, description, align = 'left', class: className } = Astro.props;
+---
+
+<div
+  class:list={[
+    'flex flex-col gap-3',
+    align === 'center' ? 'items-center text-center' : 'items-start',
+    className,
+  ]}
+  data-reveal
+>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <h2 class="text-[clamp(2.2rem,5vw,3.8rem)] leading-[0.95]">
+    <span class="display">{title}</span>
+    {accent && <span class="display ml-2 text-ember-400">{accent}</span>}
+  </h2>
+  {description && <p class="max-w-xl text-[0.95rem] leading-relaxed text-muted">{description}</p>}
+  <slot />
+</div>

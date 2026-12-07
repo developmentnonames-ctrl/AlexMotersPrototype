@@ -1,0 +1,225 @@
+---
+import { getCommerce, MODELS_PARENT_HANDLE, PARTS_PARENT_HANDLE } from '@/lib/commerce';
+import { site, telHref, whatsappHref } from '@/config/site';
+import Logo from '@/components/ui/Logo.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+const commerce = getCommerce();
+const [parts, models] = await Promise.all([
+  commerce.listCategories({ parentHandle: PARTS_PARENT_HANDLE }),
+  commerce.listCategories({ parentHandle: MODELS_PARENT_HANDLE }),
+]);
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+
+const links = [
+  { href: '/shop', label: 'Shop' },
+  { href: '/about', label: 'About' },
+];
+---
+
+<header id="site-header" class="group/header fixed inset-x-0 top-0 z-50" data-scrolled="false">
+  <!-- utility bar (ref. layout top bar) -->
+  <div
+    class="overflow-hidden border-b border-cream/[0.06] bg-ink-950/90 text-[0.82rem] text-muted transition-[max-height,opacity] duration-500 ease-out-expo group-data-[scrolled=true]/header:max-h-0 group-data-[scrolled=true]/header:border-b-0 group-data-[scrolled=true]/header:opacity-0 max-h-12"
+  >
+    <div class="container-x flex h-11 items-center justify-between gap-4">
+      <p class="flex items-center gap-2 truncate">
+        <Icon name="truck" size={17} class="shrink-0 text-ember-400" />
+        <span class="truncate">Island-wide <strong class="font-semibold text-cream">cash on delivery</strong></span>
+        <span class="hidden text-ink-500 sm:inline">/</span>
+        <span class="hidden sm:inline">{site.location.note}</span>
+      </p>
+      <div class="flex shrink-0 items-center gap-5">
+        <a href={whatsappHref()} target="_blank" rel="noopener" class="hidden items-center gap-1.5 hover:text-cream md:flex">
+          <Icon name="whatsapp" size={17} /> WhatsApp
+        </a>
+        <a href={telHref} class="flex items-center gap-1.5 font-semibold text-cream hover:text-ember-300">
+          <Icon name="phone" size={16} />{site.phone.display}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- main bar -->
+  <div
+    class="border-b border-transparent transition duration-500 ease-out-expo group-data-[scrolled=true]/header:border-cream/[0.07] group-data-[scrolled=true]/header:bg-ink-950/80 group-data-[scrolled=true]/header:backdrop-blur-xl"
+  >
+    <div class="container-x flex h-[72px] items-center justify-between gap-6">
+      <a href="/" class="shrink-0" aria-label="Alex Motors home">
+        <Logo />
+      </a>
+
+      <nav aria-label="Main" class="hidden items-center gap-1 lg:flex">
+        <!-- Parts dropdown -->
+        <div class="group/dd relative">
+          <button
+            type="button"
+            class="flex items-center gap-1 px-4 py-2 text-[0.9rem] text-muted transition hover:text-cream group-focus-within/dd:text-cream"
+            aria-haspopup="true"
+          >
+            Parts <Icon name="chevronDown" size={15} class="transition group-hover/dd:rotate-180" />
+          </button>
+          <div
+            class="invisible absolute top-full left-1/2 w-[560px] -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition duration-300 ease-out-expo group-focus-within/dd:visible group-focus-within/dd:translate-y-0 group-focus-within/dd:opacity-100 group-hover/dd:visible group-hover/dd:translate-y-0 group-hover/dd:opacity-100"
+          >
+            <div class="card grid grid-cols-2 gap-1 p-3 shadow-2xl shadow-black/60">
+              {
+                parts.map((c) => (
+                  <a href={`/shop/${c.handle}`} class="flex items-center gap-3 p-2 transition hover:bg-cream/[0.05]">
+                    <img src={c.metadata?.image} alt="" width="44" height="44" loading="lazy" class="size-11 object-cover" />
+                    <span>
+                      <span class="block text-sm font-semibold text-cream">{c.name}</span>
+                      <span class="line-clamp-1 text-xs text-faint">{c.description}</span>
+                    </span>
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Models dropdown -->
+        <div class="group/dd relative">
+          <button
+            type="button"
+            class="flex items-center gap-1 px-4 py-2 text-[0.9rem] text-muted transition hover:text-cream group-focus-within/dd:text-cream"
+            aria-haspopup="true"
+          >
+            Models <Icon name="chevronDown" size={15} class="transition group-hover/dd:rotate-180" />
+          </button>
+          <div
+            class="invisible absolute top-full left-1/2 w-60 -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition duration-300 ease-out-expo group-focus-within/dd:visible group-focus-within/dd:translate-y-0 group-focus-within/dd:opacity-100 group-hover/dd:visible group-hover/dd:translate-y-0 group-hover/dd:opacity-100"
+          >
+            <div class="card p-2 shadow-2xl shadow-black/60">
+              {
+                models.map((m) => (
+                  <a href={`/shop/${m.handle}`} class="flex items-baseline justify-between px-3 py-2.5 transition hover:bg-cream/[0.05]">
+                    <span class="display text-2xl text-cream">{m.name}</span>
+                    <span class="text-xs text-faint">View parts →</span>
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+
+        {
+          links.map((l) => (
+            <a
+              href={l.href}
+              class:list={['px-4 py-2 text-[0.9rem] transition hover:text-cream', isActive(l.href) ? 'text-cream' : 'text-muted']}
+              aria-current={isActive(l.href) ? 'page' : undefined}
+            >
+              {l.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="grid size-11 place-items-center bg-cream/[0.06] text-cream transition hover:bg-cream/[0.12]"
+          data-open-dialog="search-dialog"
+          aria-label="Search parts"
+        >
+          <Icon name="search" size={19} />
+        </button>
+        <button
+          type="button"
+          class="relative grid size-11 place-items-center bg-cream/[0.06] text-cream transition hover:bg-cream/[0.12]"
+          data-open-dialog="cart-drawer"
+          aria-label="Open cart"
+        >
+          <Icon name="bag" size={19} />
+          <span
+            data-cart-count
+            class="absolute -top-0.5 -right-0.5 hidden min-w-5 bg-ember-500 px-1 text-center text-[0.68rem] leading-5 font-bold text-white"
+            >0</span
+          >
+        </button>
+        <a href="/contact" class="btn btn-ghost ml-1 hidden !py-2.5 sm:inline-flex">Contact us</a>
+        <button
+          type="button"
+          class="grid size-11 place-items-center bg-cream/[0.06] text-cream lg:hidden"
+          data-open-dialog="mobile-menu"
+          aria-label="Open menu"
+        >
+          <Icon name="menu" size={20} />
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Search -->
+<dialog
+  id="search-dialog"
+  class="m-0 mx-auto mt-[12vh] w-[min(920px,94vw)] border border-cream/10 bg-ink-900 p-0 text-cream shadow-2xl backdrop:bg-ink-950/80 backdrop:backdrop-blur-sm"
+>
+  <form action="/shop" method="get" class="flex items-center gap-3 p-3">
+    <Icon name="search" size={22} class="ml-3 text-ember-400" />
+    <input
+      type="search"
+      name="q"
+      placeholder="Search parts: “shock”, “CD200 seat”, “stainless”…"
+      class="min-w-0 flex-1 bg-transparent py-3 text-lg outline-none placeholder:text-faint"
+      aria-label="Search parts"
+      autofocus
+    />
+    <button type="submit" class="btn btn-ember !px-5">Search</button>
+  </form>
+  <div class="flex flex-wrap items-center gap-2 border-t border-cream/[0.07] px-6 py-4 text-sm">
+    <span class="text-faint">Popular:</span>
+    {
+      ['Shock absorbers', 'Stainless', 'Starter clutch', 'Signal light', 'Rubber'].map((t) => (
+        <a href={`/shop?q=${encodeURIComponent(t)}`} class="chip hover:border-ember-500/50 hover:text-cream">
+          {t}
+        </a>
+      ))
+    }
+  </div>
+</dialog>
+
+<!-- Mobile menu -->
+<dialog id="mobile-menu" class="m-0 h-dvh max-h-none w-full max-w-none bg-ink-950 p-0 text-cream backdrop:bg-transparent">
+  <div class="flex h-full flex-col">
+    <div class="container-x flex h-[72px] items-center justify-between">
+      <Logo />
+      <button type="button" class="grid size-11 place-items-center bg-cream/[0.06]" data-close-dialog aria-label="Close menu">
+        <Icon name="close" />
+      </button>
+    </div>
+    <div class="pinstripe pinstripe-fade mx-5"></div>
+    <nav aria-label="Mobile" class="container-x flex-1 overflow-y-auto py-6">
+      <a href="/shop" class="display block py-2 text-5xl">Shop all</a>
+      <p class="eyebrow mt-6 mb-2">Models</p>
+      <div class="flex gap-2">
+        {models.map((m) => <a href={`/shop/${m.handle}`} class="chip !px-4 !py-2 !text-sm">{m.name}</a>)}
+      </div>
+      <p class="eyebrow mt-6 mb-2">Parts</p>
+      <ul class="grid grid-cols-2 gap-x-4">
+        {
+          parts.map((c) => (
+            <li>
+              <a href={`/shop/${c.handle}`} class="block py-2 text-cream-200">
+                {c.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-6 flex flex-col gap-1">
+        {[...links.slice(1), { href: '/contact', label: 'Contact' }].map((l) => <a href={l.href} class="display py-1 text-4xl">{l.label}</a>)}
+      </div>
+    </nav>
+    <div class="container-x grid grid-cols-2 gap-3 pb-8">
+      <a href={telHref} class="btn btn-ghost"><Icon name="phone" size={16} /> Call</a>
+      <a href={whatsappHref()} target="_blank" rel="noopener" class="btn btn-whatsapp"
+        ><Icon name="whatsapp" size={16} /> WhatsApp</a
+      >
+    </div>
+  </div>
+</dialog>

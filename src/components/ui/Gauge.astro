@@ -1,0 +1,127 @@
+---
+/**
+ * Round instrument-cluster dial (like a CD speedometer): tick ring, scale numbers,
+ * redline and a needle. The needle rests at zero and sweeps to its value when an
+ * ancestor marks it active (see Hero.astro: `.gauge-needle` → `var(--to)`).
+ * Colours come from `currentColor` (ticks, hub) so the dial follows the theme.
+ */
+interface Props {
+  /** Number shown in the dial (or any short text, e.g. "COD"). */
+  display: string | number;
+  label: string;
+  /** Needle position 0–1. */
+  fraction: number;
+  /** Scale numbers at the major ticks, e.g. [0, 50, 100, 150, 200, 250]. Omit for none. */
+  scale?: number[];
+  /** Ticks between two major ticks. */
+  sub?: number;
+  /** Where the redline starts (0–1). */
+  redFrom?: number;
+  class?: string;
+}
+
+const { display, label, fraction, scale, sub = 5, redFrom = 0.8, class: className } = Astro.props;
+
+const START = 150; // degrees, SVG coordinates (0 = right, clockwise)
+const SWEEP = 240;
+const C = 100;
+const rad = (deg: number) => (deg * Math.PI) / 180;
+const pt = (r: number, deg: number) => [C + r * Math.cos(rad(deg)), C + r * Math.sin(rad(deg))] as const;
+const angleAt = (t: number) => START + SWEEP * t;
+
+const segments = scale ? scale.length - 1 : 6;
+const total = segments * sub;
+const ticks = Array.from({ length: total + 1 }, (_, i) => {
+  const t = i / total;
+  const major = i % sub === 0;
+  const [x1, y1] = pt(86, angleAt(t));
+  const [x2, y2] = pt(major ? 73 : 79, angleAt(t));
+  return { x1, y1, x2, y2, major, red: t >= redFrom - 1e-9 };
+});
+const labels = (scale ?? []).map((v, i) => {
+  const [x, y] = pt(60, angleAt(i / segments));
+  return { x, y, v };
+});
+const arc = (r: number, from: number, to: number) => {
+  const [sx, sy] = pt(r, angleAt(from));
+  const [ex, ey] = pt(r, angleAt(to));
+  const large = SWEEP * (to - from) > 180 ? 1 : 0;
+  return `M ${sx} ${sy} A ${r} ${r} 0 ${large} 1 ${ex} ${ey}`;
+};
+const to = angleAt(Math.min(1, Math.max(0, fraction)));
+const f = (n: number) => n.toFixed(2);
+---
+
+<div class:list={['gauge flex flex-col items-center', className]} role="img" aria-label={`${label}: ${display}`}>
+  <svg viewBox="0 0 200 200" class="w-full overflow-visible" aria-hidden="true">
+    <!-- bezel -->
+    <circle cx={C} cy={C} r="97" fill="rgb(0 0 0 / 0.35)" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" />
+    <circle cx={C} cy={C} r="91" fill="none" stroke="rgb(243 232 214 / 0.08)" stroke-width="1" />
+    <!-- redline band -->
+    <path d={arc(89, redFrom, 1)} fill="none" stroke="#f80202" stroke-width="4" stroke-linecap="butt" />
+    <!-- ticks -->
+    {
+      ticks.map((t) => (
+        <line
+          x1={f(t.x1)}
+          y1={f(t.y1)}
+          x2={f(t.x2)}
+          y2={f(t.y2)}
+          stroke={t.red ? '#f80202' : 'currentColor'}
+          stroke-width={t.major ? 2.6 : 1.2}
+          stroke-opacity={t.major ? 1 : 0.6}
+        />
+      ))
+    }
+    <!-- scale numbers -->
+    {
+      labels.map((l) => (
+        <text x={f(l.x)} y={f(l.y)} text-anchor="middle" dominant-baseline="central" class="gauge-scale">
+          {l.v}
+        </text>
+      ))
+    }
+    <!-- reading -->
+    <text x={C} y="146" text-anchor="middle" dominant-baseline="central" class="gauge-value">{display}</text>
+    <text x={C} y="172" text-anchor="middle" dominant-baseline="central" class="gauge-label">{label}</text>
+    <!-- needle (drawn pointing right, rotated by CSS) -->
+    <g class="gauge-needle" style={`--to:${to}deg;--from:${START}deg`}>
+      <path d="M 100 97.6 L 172 99.4 L 172 100.6 L 100 102.4 Z" fill="#f80202" />
+      <path d="M 100 98.5 L 84 99.2 L 84 100.8 L 100 101.5 Z" fill="#f80202" opacity="0.7" />
+    </g>
+    <circle cx={C} cy={C} r="8" fill="currentColor" />
+    <circle cx={C} cy={C} r="3.2" fill="#0b0807" />
+  </svg>
+</div>
+
+<style>
+  .gauge-scale {
+    font-family: var(--font-display);
+    font-size: 13px;
+    fill: rgb(243 232 214 / 0.75);
+  }
+  .gauge-value {
+    font-family: var(--font-display);
+    font-size: 36px;
+    fill: currentColor;
+  }
+  .gauge-label {
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    fill: rgb(182 165 147);
+  }
+  .gauge-needle {
+    transform-box: view-box;
+    transform-origin: 100px 100px;
+    transform: rotate(var(--from));
+    transition: transform 1.6s cubic-bezier(0.34, 1.4, 0.5, 1) 0.25s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gauge-needle {
+      transition: none;
+    }
+  }
+</style>

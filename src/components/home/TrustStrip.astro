@@ -1,0 +1,32 @@
+---
+import Icon, { type IconName } from '@/components/ui/Icon.astro';
+
+const items: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'truck', title: 'Cash on delivery', text: 'Island-wide, pay when it arrives' },
+  { icon: 'shield', title: '304 Stainless', text: 'Lifetime warranty on stainless parts' },
+  { icon: 'card', title: 'Visa & Mastercard', text: 'Cards accepted, or cash' },
+  { icon: 'badge', title: 'Japan & Taiwan made', text: 'Quality parts, honest prices' },
+];
+---
+
+<section aria-label="Why Alex Motors" class="relative z-10 border-y border-cream/[0.06] bg-ink-900/80">
+  <ul class="container-x grid grid-cols-2 gap-y-6 py-7 lg:grid-cols-4">
+    {
+      items.map((it, i) => (
+        <li
+          class:list={['flex items-center gap-4 px-2 lg:px-6', i > 0 && 'lg:border-l lg:border-cream/[0.07]']}
+          data-reveal
+          style={`--reveal-delay:${i * 80}ms`}
+        >
+          <span class="grid size-12 shrink-0 place-items-center bg-ember-500/10 text-ember-400 ring-1 ring-ember-500/25">
+            <Icon name={it.icon} size={22} />
+          </span>
+          <span>
+            <span class="block text-sm font-bold text-cream">{it.title}</span>
+            <span class="block text-xs text-muted">{it.text}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</section>

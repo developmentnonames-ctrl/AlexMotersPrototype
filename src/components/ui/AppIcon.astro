@@ -1,0 +1,54 @@
+---
+/**
+ * Filled, app-style contact icons: a solid coloured tile with a solid white glyph.
+ * (Outline icons live in Icon.astro.)
+ */
+interface Props {
+  name: 'phone' | 'whatsapp' | 'pin' | 'facebook';
+  /** Tile size in px. */
+  size?: number;
+  class?: string;
+}
+const { name, size = 56, class: className } = Astro.props;
+
+const tile = {
+  phone: 'bg-signal',
+  whatsapp: 'bg-whatsapp',
+  pin: 'bg-ink-700',
+  facebook: 'bg-[#1877f2]',
+}[name];
+
+// Material "call" handset, 24×24
+const handset =
+  'M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z';
+---
+
+<span
+  class:list={['inline-grid shrink-0 place-items-center text-white', tile, className]}
+  style={`width:${size}px;height:${size}px`}
+  aria-hidden="true"
+>
+  <svg viewBox="0 0 24 24" width={size * 0.52} height={size * 0.52} fill="currentColor">
+    {name === 'phone' && <path d={handset} />}
+    {
+      name === 'whatsapp' && (
+        <>
+          <!-- chat bubble with tail -->
+          <path d="M12 2.4a9.6 9.6 0 0 0-8.3 14.4L2.4 21.6l4.9-1.3A9.6 9.6 0 1 0 12 2.4z" />
+          <!-- handset cut into the bubble -->
+          <path d={handset} fill="#25d366" transform="translate(6.3 6.3) scale(0.48)" />
+        </>
+      )
+    }
+    {
+      name === 'pin' && (
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+      )
+    }
+    {
+      name === 'facebook' && (
+        <path d="M13.6 22v-8.1h2.7l.4-3.2h-3.1V8.7c0-.9.3-1.6 1.6-1.6h1.7V4.3c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.4v3.2h2.8V22h3.4z" />
+      )
+    }
+  </svg>
+</span>

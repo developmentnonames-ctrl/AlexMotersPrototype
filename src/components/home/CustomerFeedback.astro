@@ -1,0 +1,62 @@
+---
+/** Customer feedback: real customer quotes (src/config/reviews.ts) + link to the Facebook reviews. */
+import { reviews } from '@/config/reviews';
+import { site } from '@/config/site';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+const reviewsUrl = site.facebookUrl ? `${site.facebookUrl}&sk=reviews` : '';
+const sourceLabel = { whatsapp: 'via WhatsApp', facebook: 'on Facebook' } as const;
+
+// Build-time reminder (terminal only, never shown on the site): concept reviews must be replaced before launch.
+const conceptCount = reviews.filter((r) => r.sample).length;
+if (conceptCount > 0) {
+  console.warn(`[reviews] ${conceptCount} concept review(s) in src/config/reviews.ts: replace with real reviews before launch.`);
+}
+---
+
+{
+  reviews.length > 0 && (
+    <section class="container-x py-20 md:py-28" aria-labelledby="feedback-title">
+      <div class="mb-12 flex flex-wrap items-end justify-between gap-6">
+        <SectionHeading eyebrow="Customer feedback" title="From our" accent="riders" description="What riders say about Alex Motors." />
+        {reviewsUrl && (
+          <a href={reviewsUrl} target="_blank" rel="noopener" class="btn btn-ghost !py-2.5">
+            <Icon name="facebook" size={16} /> Read more reviews <Icon name="arrowUpRight" size={16} />
+          </a>
+        )}
+      </div>
+      <h2 id="feedback-title" class="sr-only">Customer feedback</h2>
+
+      <div class="grid gap-[3px] md:grid-cols-2 lg:grid-cols-3">
+        {reviews.map((r, i) => (
+          <figure class="card flex flex-col p-7 md:p-8" data-reveal style={`--reveal-delay:${i * 90}ms`}>
+            <span class="display text-7xl !leading-[0.6] text-ember-500" aria-hidden="true">
+              “
+            </span>
+            <div class="mt-4 mb-7">
+              <blockquote class="text-xl leading-snug font-semibold text-cream">{r.quote}</blockquote>
+            </div>
+            <figcaption class="mt-auto flex items-center gap-3 border-t border-cream/[0.07] pt-5 text-sm">
+              <span
+                class:list={[
+                  'grid size-10 shrink-0 place-items-center',
+                  r.source === 'whatsapp' ? 'bg-whatsapp text-ink-950' : 'bg-[#1877f2] text-white',
+                ]}
+              >
+                <Icon name={r.source === 'whatsapp' ? 'whatsapp' : 'facebook'} size={18} />
+              </span>
+              <span>
+                <span class="block font-semibold text-cream">{r.name ?? 'Customer'}</span>
+                <span class="text-xs text-faint">
+                  {[r.bike, sourceLabel[r.source], r.date].filter(Boolean).join(' · ')}
+                </span>
+              </span>
+            </figcaption>
+          </figure>
+        ))}
+
+      </div>
+    </section>
+  )
+}

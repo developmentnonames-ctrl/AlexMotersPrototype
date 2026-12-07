@@ -1,0 +1,56 @@
+---
+/**
+ * Payment-method logos. Which ones show is set in src/config/site.ts (acceptedPayments).
+ * KOKO / Visa / Mastercard use the client-supplied logo images in public/images/payments/.
+ */
+import { site } from '@/config/site';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  size?: 'sm' | 'md';
+}
+const { size = 'md' } = Astro.props;
+const box =
+  size === 'sm'
+    ? 'inline-grid h-9 min-w-[70px] place-items-center px-3 [zoom:0.85]'
+    : 'inline-grid h-11 min-w-[88px] place-items-center px-4';
+---
+
+<ul class="flex flex-wrap items-center gap-2" aria-label="Accepted payment methods">
+  {
+    site.acceptedPayments.map((m) => (
+      <li>
+        {m === 'koko' && (
+          <span class={`${box} bg-white`} title="KOKO">
+            <img src="/images/payments/koko.png" alt="KOKO" width="73" height="36" class="h-7 w-auto" />
+          </span>
+        )}
+        {m === 'mintpay' && (
+          <span class={`${box} bg-[#0c1b2e] ring-1 ring-white/10`} title="Mintpay">
+            <span class="flex items-center gap-[3px] text-[1.05rem] font-medium tracking-tight text-white">
+              <svg viewBox="0 0 16 12" width="17" height="13" fill="currentColor" aria-hidden="true">
+                <path d="M3 0h2.6L2.6 12H0zM8 0h2.6L7.6 12H5zM13 0h2.6l-3 12H10z" />
+              </svg>
+              intpay
+            </span>
+          </span>
+        )}
+        {m === 'visa' && (
+          <span class={`${box} bg-white`} title="Visa">
+            <img src="/images/payments/visa.png" alt="Visa" width="73" height="32" class="h-6 w-auto" />
+          </span>
+        )}
+        {m === 'mastercard' && (
+          <span class={`${box} bg-white`} title="Mastercard">
+            <img src="/images/payments/mastercard.png" alt="Mastercard" width="53" height="34" class="h-7 w-auto" />
+          </span>
+        )}
+        {m === 'cod' && (
+          <span class={`${box} gap-2 bg-ink-800 text-sm font-semibold text-cream ring-1 ring-cream/10 [grid-auto-flow:column]`}>
+            <Icon name="card" size={18} class="text-ember-400" /> Cash on delivery
+          </span>
+        )}
+      </li>
+    ))
+  }
+</ul>

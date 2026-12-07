@@ -1,0 +1,69 @@
+---
+/**
+ * One route for every product grouping:
+ *   /shop/cd200           model category
+ *   /shop/engine          part-type category
+ *   /shop/stainless-304   featured category
+ *   /shop/price-drop      collection
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import ShopListing from '@/components/product/ShopListing.astro';
+import {
+  getCommerce,
+  getModelCategories,
+  MODELS_PARENT_HANDLE,
+  PARTS_PARENT_HANDLE,
+  type ProductCategory,
+  type ProductCollection,
+} from '@/lib/commerce';
+
+export const getStaticPaths = (async () => {
+  const commerce = getCommerce();
+  const [categories, collections] = await Promise.all([commerce.listCategories(), commerce.listCollections()]);
+  const roots = new Set([PARTS_PARENT_HANDLE, MODELS_PARENT_HANDLE]);
+  return [
+    ...categories
+      .filter((c) => !roots.has(c.handle))
+      .map((c) => ({ params: { handle: c.handle }, props: { kind: 'category' as const, group: c } })),
+    ...collections.map((c) => ({ params: { handle: c.handle }, props: { kind: 'collection' as const, group: c } })),
+  ];
+}) satisfies GetStaticPaths;
+
+type Props =
+  | { kind: 'category'; group: ProductCategory }
+  | { kind: 'collection'; group: ProductCollection };
+
+const { kind, group } = Astro.props;
+const commerce = getCommerce();
+const [models, parts] = await Promise.all([
+  getModelCategories(),
+  commerce.listCategories({ parentHandle: PARTS_PARENT_HANDLE }),
+]);
+const { items } = await commerce.listProducts(
+  kind === 'category' ? { categoryHandle: group.handle } : { collectionHandle: group.handle },
+);
+
+const name = kind === 'category' ? group.name : group.title;
+const isModel = kind === 'category' && models.some((m) => m.id === group.id);
+const isPart = kind === 'category' && parts.some((p) => p.id === group.id);
+const [first, ...rest] = name.split(' ');
+const title = isModel ? `Honda ${name}` : first;
+const accent = isModel ? 'parts' : rest.join(' ') || undefined;
+const description =
+  kind === 'category' ? group.description : `${name}: hand-picked parts for classic Honda CDs.`;
+---
+
+<BaseLayout title={isModel ? `Honda ${name} parts` : name} description={description}>
+  <PageHeader
+    title={title}
+    accent={accent}
+    description={description}
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Shop', href: '/shop' }, { label: name }]}
+    backdrop={name}
+  />
+  <div class="container-x">
+    <ShopListing products={items} models={models} parts={parts} hideModelFilter={isModel} hidePartFilter={isPart} />
+  </div>
+</BaseLayout>

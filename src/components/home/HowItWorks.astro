@@ -1,0 +1,61 @@
+---
+/** "How ordering works": four steps from choosing your bike to delivery. */
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon, { type IconName } from '@/components/ui/Icon.astro';
+import { site } from '@/config/site';
+
+const steps: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'wrench', title: 'Pick your bike', text: 'Choose CD125, CD185 or CD200 and see only the parts that fit.' },
+  { icon: 'bag', title: 'Add to cart', text: 'Add the parts you need. Every listing shows its price and fitment.' },
+  {
+    icon: 'card',
+    title: 'Checkout',
+    text: `Enter your address and choose cash on delivery, or pickup in ${site.location.locality}.`,
+  },
+  { icon: 'truck', title: 'Delivered in 2 days', text: 'Island-wide delivery. Pay the courier when your parts arrive.' },
+];
+---
+
+<section class="container-x py-20 md:py-28" aria-labelledby="how-title">
+  <SectionHeading
+    eyebrow="How ordering works"
+    title="Order in"
+    accent="four steps"
+    description="No account needed. Pay in cash when your parts arrive."
+    class="mb-12"
+  />
+  <h2 id="how-title" class="sr-only">How ordering works</h2>
+
+  <ol class="grid gap-[3px] sm:grid-cols-2 lg:grid-cols-4">
+    {
+      steps.map((s, i) => (
+        <li class="group card relative flex flex-col gap-5 p-7 transition duration-500 hover:border-ember-500/50" data-reveal style={`--reveal-delay:${i * 90}ms`}>
+          <div class="flex items-start justify-between">
+            <span class="display text-6xl !leading-none text-transparent [-webkit-text-stroke:1.5px_rgb(248_2_2)]">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span class="grid size-12 place-items-center bg-ember-500 text-white">
+              <Icon name={s.icon} size={22} />
+            </span>
+          </div>
+          <div>
+            <h3 class="display text-[1.7rem] !leading-none">{s.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{s.text}</p>
+          </div>
+          {
+            i < steps.length - 1 && (
+              <span class="absolute top-1/2 -right-[14px] z-10 hidden size-7 -translate-y-1/2 place-items-center bg-ink-950 text-ember-400 lg:grid" aria-hidden="true">
+                <Icon name="arrowRight" size={16} strokeWidth={2} />
+              </span>
+            )
+          }
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="mt-8 flex flex-wrap items-center gap-4">
+    <a href="/shop" class="btn btn-ember">Start shopping <Icon name="arrowRight" size={16} /></a>
+    <span class="text-sm text-muted">Visa &amp; Mastercard accepted, or cash.</span>
+  </div>
+</section>

@@ -1,0 +1,43 @@
+---
+/**
+ * ALEX MOTORS wordmark, matching the client's logo: heavy upright white "ALEX"
+ * with bold red "MOTORS" spaced to exactly the same width underneath.
+ * Drawn as SVG so both lines always line up at any size.
+ */
+interface Props {
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+const { size = 'md', class: className } = Astro.props;
+const height = { sm: 'h-8', md: 'h-10', lg: 'h-16' }[size];
+---
+
+<svg
+  viewBox="0 0 120 62"
+  class:list={['logo-mark w-auto select-none', height, className]}
+  role="img"
+  aria-label="Alex Motors"
+>
+  <text x="0" y="41" textLength="120" lengthAdjust="spacingAndGlyphs" class="logo-alex">ALEX</text>
+  <text x="1" y="60" textLength="118" lengthAdjust="spacing" class="logo-motors">MOTORS</text>
+</svg>
+
+<style>
+  .logo-mark {
+    overflow: visible;
+  }
+  .logo-alex {
+    font-family: var(--font-sans);
+    font-size: 52px;
+    font-weight: 900;
+    font-stretch: 100%;
+    fill: #fff;
+  }
+  .logo-motors {
+    font-family: var(--font-sans);
+    font-size: 19px;
+    font-weight: 900;
+    font-stretch: 100%;
+    fill: var(--color-signal);
+  }
+</style>

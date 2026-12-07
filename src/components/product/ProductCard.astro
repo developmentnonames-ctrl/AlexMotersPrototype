@@ -1,0 +1,93 @@
+---
+import { fitment, getModelCategories, productPrice, type Product } from '@/lib/commerce';
+import Price from './Price.astro';
+import AddToCartButton from './AddToCartButton.astro';
+
+interface Props {
+  product: Product;
+  /** Eager-load the image (above-the-fold cards). */
+  priority?: boolean;
+  class?: string;
+}
+const { product, priority = false, class: className } = Astro.props;
+const models = await getModelCategories();
+const fits = fitment(product, models);
+const price = productPrice(product);
+const isStainless = product.categories.some((c) => c.handle === 'stainless-304');
+const isPriceDrop = product.collection?.handle === 'price-drop' || price?.onSale;
+const origin = product.metadata?.origin;
+// "New" = added in the last 30 days
+const isNew = Date.now() - Date.parse(product.created_at) < 30 * 86_400_000;
+---
+
+<article
+  class:list={[
+    'group card relative flex h-full flex-col overflow-hidden transition duration-500 ease-out-expo hover:border-ember-500/60',
+    className,
+  ]}
+  data-product-card
+  data-title={`${product.title} ${product.subtitle ?? ''} ${product.description ?? ''}`.toLowerCase()}
+  data-categories={product.categories.map((c) => c.handle).join(' ')}
+  data-price={price?.amount ?? 0}
+  data-created={product.created_at}
+>
+  <a href={`/products/${product.handle}`} class="relative block aspect-square overflow-hidden bg-cream" aria-label={product.title}>
+    {
+      product.thumbnail && (
+        <img
+          src={product.thumbnail}
+          alt={product.title}
+          width="720"
+          height="720"
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          class="size-full object-cover transition duration-700 ease-out-expo group-hover:scale-[1.06]"
+        />
+      )
+    }
+    <div class="absolute top-2.5 left-2.5 flex flex-col items-start gap-1.5">
+      {
+        isNew && (
+          <span class="bg-cream px-2.5 py-1 text-[0.62rem] font-bold tracking-wider text-ink-950 uppercase shadow">New</span>
+        )
+      }
+      {
+        isPriceDrop && (
+          <span class="bg-signal px-2.5 py-1 text-[0.62rem] font-bold tracking-wider text-white uppercase shadow">
+            Price drop
+          </span>
+        )
+      }
+      {
+        isStainless && (
+          <span class="bg-ink-950/85 px-2.5 py-1 text-[0.62rem] font-bold tracking-wider uppercase shadow backdrop-blur">
+            <span class="text-chrome">304 Stainless</span>
+          </span>
+        )
+      }
+    </div>
+    {
+      origin && (
+        <span class="absolute right-2.5 bottom-2.5 bg-ink-950/80 px-2.5 py-1 text-[0.62rem] font-semibold tracking-wider text-cream-200 uppercase backdrop-blur">
+          Made in {origin}
+        </span>
+      )
+    }
+  </a>
+
+  <div class="flex flex-1 flex-col border-t border-cream/[0.07] px-4 pt-4 pb-4">
+    {
+      fits.length > 0 && (
+        <p class="mb-1.5 text-[0.66rem] font-semibold tracking-[0.18em] text-ember-400 uppercase">Fits {fits.join(' · ')}</p>
+      )
+    }
+    <h3 class="line-clamp-2 leading-snug font-semibold text-cream">
+      <a href={`/products/${product.handle}`} class="hover:text-ember-300">{product.title}</a>
+    </h3>
+    {product.subtitle && <p class="mt-0.5 line-clamp-1 text-xs text-faint">{product.subtitle}</p>}
+    <div class="mt-auto flex items-end justify-between gap-3 pt-4">
+      <Price product={product} />
+      <AddToCartButton product={product} />
+    </div>
+  </div>
+</article>

@@ -1,0 +1,121 @@
+---
+import { getCommerce, MODELS_PARENT_HANDLE, PARTS_PARENT_HANDLE } from '@/lib/commerce';
+import { site, telHref, whatsappHref } from '@/config/site';
+import Logo from '@/components/ui/Logo.astro';
+import AppIcon from '@/components/ui/AppIcon.astro';
+import PaymentBadges from '@/components/ui/PaymentBadges.astro';
+
+const commerce = getCommerce();
+const [parts, models] = await Promise.all([
+  commerce.listCategories({ parentHandle: PARTS_PARENT_HANDLE }),
+  commerce.listCategories({ parentHandle: MODELS_PARENT_HANDLE }),
+]);
+const year = new Date().getFullYear();
+---
+
+<footer class="relative mt-24 overflow-hidden border-t border-cream/[0.06] bg-ink-900/75 backdrop-blur-[2px]">
+  <!-- giant faded wordmark -->
+  <p
+    aria-hidden="true"
+    class="display pointer-events-none absolute -bottom-[0.18em] left-1/2 -translate-x-1/2 text-[clamp(7rem,24vw,22rem)] whitespace-nowrap text-cream/[0.025]"
+  >
+    Alex Motors
+  </p>
+
+  <div class="container-x relative grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+    <div class="flex flex-col gap-5">
+      <Logo size="lg" class="self-start" />
+      <p class="max-w-sm text-sm leading-relaxed text-muted">
+        Aftermarket spare parts for the{' '}
+        <span class="font-semibold text-ember-400">classic</span> Honda CD125, CD185 &amp; CD200.
+        Sent island-wide, cash on delivery.
+      </p>
+      <PaymentBadges size="sm" />
+    </div>
+
+    <div>
+      <p class="eyebrow mb-4">Parts</p>
+      <ul class="space-y-2 text-sm">
+        {
+          parts.map((c) => (
+            <li>
+              <a href={`/shop/${c.handle}`} class="text-muted transition hover:text-cream">
+                {c.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div>
+      <p class="eyebrow mb-4">Models</p>
+      <ul class="space-y-2 text-sm">
+        {
+          models.map((m) => (
+            <li>
+              <a href={`/shop/${m.handle}`} class="text-muted transition hover:text-cream">
+                Honda {m.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="eyebrow mt-8 mb-4">Help</p>
+      <ul class="space-y-2 text-sm">
+        <li><a href="/about#delivery" class="text-muted hover:text-cream">Delivery &amp; payment</a></li>
+        <li><a href="/about#warranty" class="text-muted hover:text-cream">Stainless warranty</a></li>
+        <li><a href="/contact" class="text-muted hover:text-cream">Contact</a></li>
+      </ul>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <p class="eyebrow">Talk to us</p>
+      <a href={telHref} class="group flex items-center gap-3">
+        <AppIcon name="phone" size={44} class="transition duration-300 group-hover:-translate-y-0.5" />
+        <span>
+          <span class="block text-xs text-faint">Call / WhatsApp</span>
+          <span class="text-lg font-bold group-hover:text-ember-300">{site.phone.display}</span>
+        </span>
+      </a>
+      <a href={whatsappHref()} target="_blank" rel="noopener" class="group flex items-center gap-3">
+        <AppIcon name="whatsapp" size={44} class="transition duration-300 group-hover:-translate-y-0.5" />
+        <span>
+          <span class="block text-xs text-faint">WhatsApp</span>
+          <span class="font-semibold text-cream group-hover:text-whatsapp">Chat with us</span>
+        </span>
+      </a>
+      <p class="flex items-center gap-3">
+        <AppIcon name="pin" size={44} />
+        <span>
+          <span class="block text-xs text-faint">Pickup</span>
+          <span class="font-semibold text-cream">{site.location.locality}, {site.location.country}</span>
+        </span>
+      </p>
+      {
+        site.facebookUrl && (
+          <a href={site.facebookUrl} target="_blank" rel="noopener" class="group flex items-center gap-3">
+            <AppIcon name="facebook" size={44} class="transition duration-300 group-hover:-translate-y-0.5" />
+            <span>
+              <span class="block text-xs text-faint">Facebook</span>
+              <span class="font-semibold text-cream group-hover:text-[#5b9bff]">{site.followers} followers</span>
+            </span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+
+  <div class="container-x relative">
+    <div class="pinstripe pinstripe-fade"></div>
+    <div class="flex flex-col items-center justify-between gap-3 py-6 text-xs text-faint sm:flex-row">
+      <p>© {year} {site.name}. All rights reserved.</p>
+      <p>
+        Developed by{' '}
+        <a href="https://dev.nonames.lk/" target="_blank" rel="noopener" class="font-semibold text-cream-200 underline-offset-4 hover:text-cream hover:underline">
+          NoNames Collective
+        </a>
+      </p>
+    </div>
+  </div>
+</footer>

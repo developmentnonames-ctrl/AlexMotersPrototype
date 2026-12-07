@@ -1,0 +1,47 @@
+---
+interface Props {
+  words: string[];
+}
+const { words } = Astro.props;
+const row = [...words, ...words, ...words];
+---
+
+<div class="relative overflow-hidden border-y border-cream/[0.06] bg-ink-950 py-5" aria-hidden="true">
+  <div class="marquee flex w-max gap-10">
+    {
+      [0, 1].map(() => (
+        <div class="flex shrink-0 items-center gap-10">
+          {row.map((w, i) => (
+            <>
+              <span
+                class:list={[
+                  'display text-5xl md:text-6xl',
+                  i % 2 === 0 ? 'text-transparent [-webkit-text-stroke:1px_rgb(243_232_214/0.35)]' : 'text-cream/90',
+                ]}
+              >
+                {w}
+              </span>
+              <span class="text-3xl text-ember-500">✦</span>
+            </>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .marquee {
+    animation: marquee 40s linear infinite;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      animation: none;
+    }
+  }
+</style>

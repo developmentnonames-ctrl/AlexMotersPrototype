@@ -1,0 +1,138 @@
+---
+/** Horizontal, scroll-snapping product carousel with arrow buttons and optional bike-model filter. */
+import { getModelCategories, type Product } from '@/lib/commerce';
+import ProductCard from './ProductCard.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  accent?: string;
+  description?: string;
+  products: Product[];
+  viewAllHref?: string;
+  /** Show "All / CD125 / CD185 / CD200" chips that filter the row by fitment. */
+  modelFilter?: boolean;
+}
+const { id, eyebrow, title, accent, description, products, viewAllHref, modelFilter = false } = Astro.props;
+
+const models = modelFilter ? await getModelCategories() : [];
+const modelChips = models
+  .map((m) => ({
+    handle: m.handle,
+    name: m.name,
+    count: products.filter((p) => p.categories.some((c) => c.id === m.id)).length,
+  }))
+  .filter((m) => m.count > 0);
+---
+
+<section class="container-x py-16 md:py-20" aria-labelledby={`${id}-title`} data-rail>
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-6">
+    <SectionHeading eyebrow={eyebrow} title={title} accent={accent} description={description} />
+    <div class="flex items-center gap-2">
+      {
+        viewAllHref && (
+          <a href={viewAllHref} class="btn btn-ghost mr-2 !py-2.5">
+            View all <Icon name="arrowUpRight" size={16} />
+          </a>
+        )
+      }
+      <button
+        type="button"
+        data-rail-prev
+        class="grid size-11 place-items-center border border-cream/12 text-cream transition hover:border-ember-500 hover:text-ember-300 disabled:opacity-30"
+        aria-label="Previous products"
+      >
+        <Icon name="arrowLeft" size={18} />
+      </button>
+      <button
+        type="button"
+        data-rail-next
+        class="grid size-11 place-items-center border border-cream/12 text-cream transition hover:border-ember-500 hover:text-ember-300 disabled:opacity-30"
+        aria-label="Next products"
+      >
+        <Icon name="arrowRight" size={18} />
+      </button>
+    </div>
+  </div>
+  <h2 id={`${id}-title`} class="sr-only">{title} {accent}</h2>
+
+  {
+    modelChips.length > 0 && (
+      <div class="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label={`Filter ${title} ${accent ?? ''} by bike`}>
+        <span class="mr-1 text-xs font-semibold tracking-widest text-faint uppercase">Your bike</span>
+        <button type="button" class="rail-chip" data-rail-filter="" aria-pressed="true">
+          All
+        </button>
+        {modelChips.map((m) => (
+          <button type="button" class="rail-chip" data-rail-filter={m.handle} aria-pressed="false">
+            {m.name}
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <ul data-rail-track class="scrollbar-none flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pt-2 pb-6">
+    {
+      products.map((p, i) => (
+        <li
+          class="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-[31%] lg:w-[calc(25%-12px)]"
+          data-reveal
+          data-models={p.categories.map((c) => c.handle).join(' ')}
+          style={`--reveal-delay:${Math.min(i, 4) * 70}ms`}
+        >
+          <ProductCard product={p} />
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  @reference '../../styles/global.css';
+  .rail-chip {
+    @apply inline-flex items-center gap-1.5 border border-cream/12 px-3.5 py-1.5 text-[0.8rem] font-medium text-cream-200 transition hover:border-cream/30;
+  }
+  .rail-chip[aria-pressed='true'] {
+    @apply border-ember-500 bg-ember-500 text-white;
+  }
+</style>
+
+<script>
+  for (const rail of document.querySelectorAll<HTMLElement>('[data-rail]')) {
+    const track = rail.querySelector<HTMLElement>('[data-rail-track]');
+    const prev = rail.querySelector<HTMLButtonElement>('[data-rail-prev]');
+    const next = rail.querySelector<HTMLButtonElement>('[data-rail-next]');
+    if (!track || !prev || !next) continue;
+    const firstVisible = () => track.querySelector<HTMLElement>(':scope > li:not([hidden])');
+    const step = () => firstVisible()?.offsetWidth ?? 300;
+    const sync = () => {
+      prev.disabled = track.scrollLeft < 8;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -step() - 16 }));
+    next.addEventListener('click', () => track.scrollBy({ left: step() + 16 }));
+    track.addEventListener('scroll', sync, { passive: true });
+
+    // bike-model filter
+    const chips = [...rail.querySelectorAll<HTMLButtonElement>('[data-rail-filter]')];
+    const items = [...track.querySelectorAll<HTMLElement>(':scope > li')];
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        const model = chip.dataset.railFilter ?? '';
+        for (const c of chips) c.setAttribute('aria-pressed', String(c === chip));
+        for (const li of items) {
+          li.hidden = model !== '' && !(li.dataset.models ?? '').split(' ').includes(model);
+          // filtered-in cards may not have been revealed yet by the scroll observer
+          if (!li.hidden) li.classList.add('is-visible');
+        }
+        track.scrollTo({ left: 0, behavior: 'instant' });
+        sync();
+      });
+    }
+    sync();
+  }
+</script>

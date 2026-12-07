@@ -1,0 +1,112 @@
+---
+/** Three promo panels (ref. layout): ember / dark photo / light chrome. Prices come from the catalogue. */
+import { formatPrice, getCommerce, productPrice } from '@/lib/commerce';
+import Icon from '@/components/ui/Icon.astro';
+
+const commerce = getCommerce();
+const [pipes, shocks, chain] = await Promise.all([
+  commerce.getProductByHandle('stainless-exhaust-header-pipes'),
+  commerce.getProductByHandle('takasago-rear-shocks'),
+  commerce.getProductByHandle('chain-sprocket-kit-japan'),
+]);
+const priceOf = (p: typeof shocks) => {
+  const pr = p && productPrice(p);
+  return pr ? formatPrice(pr.amount, pr.currency) : null;
+};
+---
+
+<section class="grid gap-[3px] lg:grid-cols-3" aria-label="Featured offers">
+  <!-- 1. stainless: photo on top fading into a dark panel, chrome "304" -->
+  <a
+    href="/shop/stainless-304"
+    class="group relative flex min-h-[420px] flex-col overflow-hidden bg-ink-850"
+    data-reveal
+  >
+    <div class="relative h-56 overflow-hidden md:h-60">
+      {
+        pipes?.thumbnail && (
+          <img
+            src={pipes.thumbnail}
+            alt=""
+            loading="lazy"
+            width="720"
+            height="720"
+            class="size-full object-cover object-[50%_45%] grayscale contrast-[1.15] transition duration-1000 ease-out-expo group-hover:scale-105"
+          />
+        )
+      }
+      <div class="absolute inset-0 bg-gradient-to-b from-ink-850/0 via-ink-850/55 via-60% to-ink-850" aria-hidden="true"></div>
+      <span class="absolute top-6 left-8 bg-ember-500 px-3 py-1.5 text-[0.68rem] font-bold tracking-[0.18em] text-white uppercase md:left-10">
+        Lifetime warranty
+      </span>
+    </div>
+
+    <div class="relative -mt-12 flex flex-1 flex-col px-8 pb-8 md:px-10 md:pb-10">
+      <p class="display text-chrome text-[clamp(5.5rem,9vw,7.5rem)] !leading-[0.9]">304</p>
+      <p class="display mt-2 text-[2.2rem] !leading-none text-ember-400">Stainless steel</p>
+      <p class="mt-4 max-w-xs text-sm text-muted">Mirror-polished parts that never rust or peel.</p>
+      <div class="mt-auto pt-6">
+        <span class="btn btn-ember !py-2.5">Shop stainless <Icon name="arrowRight" size={15} /></span>
+      </div>
+    </div>
+  </a>
+
+  <!-- 2. dark photo: shocks -->
+  <a
+    href={shocks ? `/products/${shocks.handle}` : '/shop/suspension'}
+    class="group relative flex min-h-[420px] flex-col items-center justify-center overflow-hidden bg-ink-800 p-8 text-center md:p-12"
+    data-reveal
+    style="--reveal-delay:100ms"
+  >
+    {
+      shocks?.thumbnail && (
+        <img
+          src={shocks.thumbnail}
+          alt=""
+          loading="lazy"
+          width="720"
+          height="720"
+          class="absolute inset-0 size-full object-cover opacity-45 grayscale-[35%] transition duration-1000 ease-out-expo group-hover:scale-105 group-hover:opacity-60"
+        />
+      )
+    }
+    <div class="absolute inset-0 bg-radial from-ink-950/30 to-ink-950/90" aria-hidden="true"></div>
+    <div class="relative">
+      <p class="eyebrow mb-3">Best seller</p>
+      <p class="display text-[clamp(3.2rem,6vw,4.6rem)] text-white">Takasago</p>
+      <p class="display mt-1.5 text-4xl text-ember-400">Rear shocks</p>
+      {priceOf(shocks) && <p class="mt-4 text-lg font-bold text-ember-300">{priceOf(shocks)} / pair</p>}
+      <span class="btn btn-ghost mt-6">Shop now</span>
+    </div>
+  </a>
+
+  <!-- 3. light chrome: chain kit -->
+  <a
+    href={chain ? `/products/${chain.handle}` : '/shop/drive'}
+    class="group relative flex min-h-[420px] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#f4efe6] via-[#e6e2dc] to-[#c9c6c1] p-8 text-ink-950 md:p-12"
+    data-reveal
+    style="--reveal-delay:200ms"
+  >
+    {
+      chain?.thumbnail && (
+        <img
+          src={chain.thumbnail}
+          alt=""
+          loading="lazy"
+          width="720"
+          height="720"
+          class="absolute right-2 bottom-2 w-[52%] mix-blend-multiply transition duration-700 ease-out-expo group-hover:-translate-y-2"
+        />
+      )
+    }
+    <div class="relative">
+      <p class="text-xs font-bold tracking-[0.25em] text-signal uppercase">Made in Japan</p>
+      <p class="display mt-2 text-[clamp(3rem,5.5vw,4.4rem)]">Chain kit</p>
+      <p class="mt-1 text-lg font-semibold text-ink-600">DID chain + Fuji sprockets</p>
+      {chain && priceOf(chain) && <p class="display mt-4 text-4xl text-signal">{priceOf(chain)}</p>}
+    </div>
+    <span class="btn relative mt-6 w-fit bg-ink-950 text-cream">
+      Authorised DID reseller <Icon name="arrowUpRight" size={16} />
+    </span>
+  </a>
+</section>
