@@ -1,0 +1,124 @@
+---
+/**
+ * First-visit preloader: wordmark + a thin progress bar that tracks the page's images and fonts.
+ * Shown once per browser session (later page views skip it) and never without JavaScript:
+ * the inline head script adds `is-preloading` to <html> before first paint.
+ */
+import Logo from '@/components/ui/Logo.astro';
+---
+
+<script is:inline>
+  try {
+    if (!sessionStorage.getItem('am-preloaded')) document.documentElement.classList.add('is-preloading');
+  } catch {
+    /* storage blocked: skip the preloader */
+  }
+</script>
+
+<div id="preloader" role="progressbar" aria-label="Loading Alex Motors" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="flex flex-col items-center gap-6">
+    <Logo size="lg" />
+    <div class="preloader-track">
+      <div class="preloader-bar"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @reference '../../styles/global.css';
+
+  #preloader {
+    @apply fixed inset-0 z-[100] hidden place-items-center bg-ink-950;
+    transition:
+      opacity 0.5s ease,
+      visibility 0s linear 0.5s;
+  }
+  :global(.is-preloading) #preloader {
+    display: grid;
+  }
+  :global(.is-preloading body) {
+    overflow: hidden;
+  }
+  #preloader.is-done {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .preloader-track {
+    @apply h-[2px] w-28 overflow-hidden bg-cream/10;
+  }
+  .preloader-bar {
+    @apply h-full w-full origin-left bg-ember-500;
+    transform: scaleX(var(--progress, 0));
+    transition: transform 0.35s var(--ease-out-expo);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #preloader,
+    .preloader-bar {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const el = document.getElementById('preloader');
+
+  if (el && root.classList.contains('is-preloading')) {
+    const bar = el.querySelector<HTMLElement>('.preloader-bar');
+    let shown = 0;
+    let finished = false;
+
+    const set = (p: number) => {
+      shown = Math.max(shown, Math.min(p, 1));
+      bar?.style.setProperty('--progress', String(shown));
+      el.setAttribute('aria-valuenow', String(Math.round(shown * 100)));
+    };
+
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      set(1);
+      try {
+        sessionStorage.setItem('am-preloaded', '1');
+      } catch {
+        /* ignore */
+      }
+      // let the bar reach the end, then fade out
+      window.setTimeout(() => {
+        el.classList.add('is-done');
+        root.classList.remove('is-preloading');
+        window.setTimeout(() => el.remove(), 600);
+      }, 280);
+    };
+
+    // real progress: eager images + web fonts
+    const images = [...document.images].filter((img) => img.loading !== 'lazy');
+    const total = images.length + 1;
+    let loaded = 0;
+    const tick = () => {
+      loaded += 1;
+      set((loaded / total) * 0.9);
+    };
+    for (const img of images) {
+      if (img.complete) tick();
+      else {
+        img.addEventListener('load', tick, { once: true });
+        img.addEventListener('error', tick, { once: true });
+      }
+    }
+    document.fonts.ready.then(tick);
+
+    // gentle trickle so the bar never looks stuck on a slow connection
+    const trickle = window.setInterval(() => {
+      if (finished) return window.clearInterval(trickle);
+      set(shown + (0.9 - shown) * 0.06);
+    }, 200);
+
+    if (document.readyState === 'complete') finish();
+    else window.addEventListener('load', finish, { once: true });
+    // never hold the page hostage
+    window.setTimeout(finish, 6000);
+  }
+</script>
