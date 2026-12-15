@@ -37,12 +37,12 @@ const PARTS_SCALE = Array.from({ length: PARTS_MAX / 10 + 1 }, (_, i) => i * 10)
   data-active={START}
 >
   <!-- giant model names -->
-  <div class="pointer-events-none absolute inset-x-0 top-[19%] z-0 md:top-[13%] flex justify-center" aria-hidden="true">
+  <div class="pointer-events-none absolute inset-x-0 top-[19%] z-0 md:top-[max(124px,14%)] flex justify-center" aria-hidden="true">
     {
       slides.map((s, i) => (
         <p
           data-hero-slide={i}
-          class="hero-word display absolute text-[clamp(7rem,21vw,20rem)] whitespace-nowrap"
+          class="hero-word display absolute text-[clamp(5.5rem,17vw,16rem)] whitespace-nowrap"
         >
           {s.display[0]}
           <span class="inline-block w-[0.12em]" />
@@ -82,7 +82,7 @@ const PARTS_SCALE = Array.from({ length: PARTS_MAX / 10 + 1 }, (_, i) => i * 10)
   </div>
 
   <!-- bikes -->
-  <div class="absolute inset-x-0 bottom-[384px] z-[2] h-[clamp(150px,calc(100svh-590px),240px)] md:bottom-[252px] md:h-[clamp(350px,calc(100svh-480px),500px)]">
+  <div class="absolute inset-x-0 bottom-[384px] z-[2] h-[clamp(190px,calc(100svh-550px),290px)] md:bottom-[252px] md:h-[clamp(400px,calc(100svh-420px),590px)]">
     {
       slides.map((s, i) => (
         <button
@@ -353,6 +353,8 @@ const PARTS_SCALE = Array.from({ length: PARTS_MAX / 10 + 1 }, (_, i) => i * 10)
     z-index: 3;
     transform: translateX(-50%);
     cursor: default;
+    /* springy overshoot so the bike pops forward as it takes centre stage */
+    transition-timing-function: cubic-bezier(0.34, 1.32, 0.64, 1), var(--ease-out-expo), ease;
   }
   .hero-bike[data-pos='left'],
   .hero-bike[data-pos='right'] {
